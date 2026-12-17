@@ -1,0 +1,67 @@
+import type { Shortlist } from '@/entities/shortlist';
+import type { SaveShortlistProps } from '../model/SaveShortlist';
+
+import { shortlists } from '@/entities/shortlist';
+
+export function useSaveShortlist(
+  props: SaveShortlistProps,
+  open: Ref<boolean>,
+  onSaved: (list: Shortlist) => void
+) {
+  const company = ref('');
+  const title = ref('');
+  const target = ref('');
+  const existing = ref(false);
+  const choices = ref<Shortlist[]>([]);
+  const busy = ref(false);
+  const error = ref('');
+  const toast = useToast();
+  watch(open, async value => {
+    if (!value) return;
+    choices.value = [];
+    company.value = props.editing?.company ?? '';
+    title.value = props.editing?.title ?? '';
+    existing.value = false;
+    target.value = '';
+    error.value = '';
+    if (!props.editing) {
+      try {
+        choices.value = await shortlists.list();
+        if (props.preset && choices.value.some(c => c.id === props.preset)) {
+          target.value = String(props.preset);
+          existing.value = true;
+        }
+      } catch {
+        error.value = 'Список подборок не загрузился. Можно создать новую.';
+      }
+    }
+  });
+  async function submit() {
+    busy.value = true;
+    error.value = '';
+    const details = { company: company.value.trim(), title: title.value.trim() };
+    try {
+      const { data } = props.editing
+        ? await shortlists.rename(props.editing.id, details)
+        : existing.value
+          ? await shortlists.append(Number(target.value), props.ids)
+          : await shortlists.create(details, props.ids);
+      open.value = false;
+      onSaved(data);
+      toast.add({
+        title: 'Подборка сохранена',
+        description: data.company + ' · ' + data.title,
+        color: 'success',
+        actions: [{ label: 'Открыть', onClick: () => navigateTo('/shortlists?list=' + data.id) }],
+      });
+    } catch {
+      error.value = 'Не удалось сохранить. Проверьте поля и обновите список кандидатов.';
+    } finally {
+      busy.value = false;
+    }
+  }
+  const options = computed(() =>
+    choices.value.map(c => ({ label: c.company + ' · ' + c.title, value: String(c.id) }))
+  );
+  return { company, title, target, existing, choices, busy, error, submit, options };
+}

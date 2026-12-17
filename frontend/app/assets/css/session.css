@@ -1,0 +1,118 @@
+.signin {
+  max-width: 930px;
+  margin: 6vh auto;
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 50px #33226d0a;
+}
+.signin .intro,
+.signin form {
+  padding: clamp(28px, 4vw, 54px);
+}
+.intro {
+  position: relative;
+  background: var(--purple);
+  color: white;
+  isolation: isolate;
+}
+.intro > svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  opacity: 0.25;
+}
+.intro .iconify,
+.welcome > .iconify {
+  font-size: 44px;
+  margin-bottom: 24px;
+}
+.intro p {
+  line-height: 1.75;
+  color: #eee9ff;
+  margin: 18px 0 85px;
+}
+.signin form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+}
+.signin h2 {
+  font-size: 26px;
+}
+.signin form p,
+.signin small,
+.welcome p {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+.signin .primary {
+  padding: 14px;
+}
+.signin form [role='alert'] {
+  color: #a12044;
+}
+.welcome {
+  margin: 5vh auto;
+  max-width: 630px;
+  padding: 40px;
+}
+.welcome .btn {
+  margin-top: 24px;
+}
+.records article {
+  flex-wrap: wrap;
+  padding: 16px 0;
+}
+.records article + article {
+  border-top: 1px solid var(--border);
+}
+.records p {
+  margin-top: 5px;
+}
+.hero .search input:only-of-type {
+  padding: 10px 0;
+}
+@media (max-width: 800px) {
+  .signin {
+    margin: 0 auto;
+    grid-template-columns: 1fr;
+  }
+  .intro p {
+    margin: 12px 0 0;
+  }
+  .intro .iconify {
+    display: none;
+  }
+  .brand {
+    font-size: 14px;
+  }
+  nav.line {
+    gap: 2px;
+  }
+  nav .btn {
+    padding: 9px;
+  }
+}
+@media (max-width: 420px) {
+  header .brand b {
+    display: none;
+  }
+  header .brand {
+    max-width: 90px;
+  }
+  nav .btn {
+    padding: 7px;
+  }
+  .welcome {
+    padding: 22px;
+  }
+}

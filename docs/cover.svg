@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title">
+<title id="title">Кадровый контур · СКФ МТУСИ · Кейс № 3</title>
+<defs>
+  <linearGradient id="sky" x2="1" y2=".3">
+    <stop stop-color="#27185e"/><stop offset=".62" stop-color="#402b89"/><stop offset="1" stop-color="#664ac7"/>
+  </linearGradient>
+</defs>
+<rect width="1200" height="300" rx="24" fill="url(#sky)"/>
+<clipPath id="frame"><rect width="1200" height="300" rx="24"/></clipPath>
+<g clip-path="url(#frame)">
+<g transform="translate(618 -6) scale(.93)">
+
+<defs>
+<linearGradient id="glass" x2=".85" y2="1"><stop stop-color="#f8f6ff"/><stop offset="1" stop-color="#a699ff"/></linearGradient>
+<linearGradient id="face" x2=".3" y2="1"><stop stop-color="#947df7"/><stop offset="1" stop-color="#5743bc"/></linearGradient>
+<pattern id="a" width="23" height="23" patternUnits="userSpaceOnUse"><rect x="4" y="3" width="12" height="15" rx="1" fill="#5843ad"/><path d="M5 4h10v3H5z" fill="#312571"/><path d="M10 5v12" stroke="#9582e0"/></pattern>
+<pattern id="b" width="21" height="22" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="12" height="13" fill="#362481"/><path stroke="#b096ff" d="M9 4v13"/></pattern>
+<pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#cfbdff" opacity=".34"/></pattern>
+</defs>
+<path fill="url(#grid)" d="M0 75H241V335H0zM416 30H640V320H416z"/>
+<g stroke="#cdbaff" opacity=".4"><ellipse cx="372" cy="179" rx="91" ry="47" transform="rotate(-18 372 179)" stroke-dasharray="none"/><ellipse cx="372" cy="179" rx="123" ry="60" transform="rotate(-18 372 179)" stroke-dasharray="none"/><ellipse cx="372" cy="179" rx="155" ry="73" transform="rotate(-18 372 179)" stroke-dasharray="none"/><ellipse cx="372" cy="179" rx="187" ry="86" transform="rotate(-18 372 179)" stroke-dasharray="none"/><ellipse cx="372" cy="179" rx="219" ry="99" transform="rotate(-18 372 179)" stroke-dasharray="none"/><ellipse cx="372" cy="179" rx="251" ry="112" transform="rotate(-18 372 179)" stroke-dasharray="5 7"/></g>
+<circle cx="185" cy="144" r="5" fill="#84e5ef"/><circle cx="556" cy="194" r="5" fill="#fcb874"/><circle cx="525" cy="59" r="3" fill="#ccbdff"/>
+<g stroke="#d7ccff" stroke-width="2" stroke-linecap="round"><path d="M90 200h16m-8-8v16M238 88h12m-6-6v12M579 110h16m-8-8v16"/></g>
+<path d="M0 287l184-56 333 39 123-19v104H0z" fill="#281662" opacity=".45"/>
+<g stroke="#9e8bea" opacity=".5"><path d="M-250 363l420-130M-250 363L-690 233"/><path d="M-159 363l420-130M-159 363L-599 233"/><path d="M-68 363l420-130M-68 363L-508 233"/><path d="M23 363l420-130M23 363L-417 233"/><path d="M114 363l420-130M114 363L-326 233"/><path d="M205 363l420-130M205 363L-235 233"/><path d="M296 363l420-130M296 363L-144 233"/><path d="M387 363l420-130M387 363L-53 233"/><path d="M478 363l420-130M478 363L38 233"/><path d="M569 363l420-130M569 363L129 233"/><path d="M660 363l420-130M660 363L220 233"/><path d="M751 363l420-130M751 363L311 233"/><path d="M842 363l420-130M842 363L402 233"/></g>
+<path d="M400 49l-25 164h50L400 49zM381 174l35-33-24-20 15-15-9-11M420 174l-35-33 24-20-15-15 9-11" stroke="#cdc5ff" stroke-width="2"/>
+<path d="M400 64V28M388 95h24m-31 45h38m-44 35h50" stroke="white" stroke-width="3"/>
+<circle cx="400" cy="28" r="6" fill="#96f4ea"/><circle cx="400" cy="28" r="12" stroke="#96f4ea" opacity=".6"/>
+<path d="M380 10a27 27 0 000 36m40 0a27 27 0 000-36m-48-8a38 38 0 000 52m56 0a38 38 0 000-52" stroke="#96f4ea" stroke-width="2"/>
+<g transform="translate(458 202) skewY(13)"><rect width="210" height="150" fill="url(#face)"/><rect y="13" width="210" height="115" fill="url(#b)"/><path stroke="#e5deff" stroke-width="7" d="M0 0h210"/></g>
+<g transform="translate(-13 284) skewY(-14)"><rect width="327" height="155" fill="url(#glass)"/><rect x="9" y="22" width="312" height="92" fill="url(#a)"/><path stroke="white" stroke-width="8" d="M0 0h327"/><path stroke="#7663c6" stroke-width="6" d="M0 12h327"/></g>
+<g transform="translate(276 184) skewY(-14)"><rect width="158" height="231" fill="url(#glass)"/><path d="M-5 0h168v14H-5z" fill="white"/><path fill="#38267c" d="M15 66h130v159H15z"/><path d="M24 67v154m21-154v154m22-154v154m22-154v154m22-154v154m22-154v154" stroke="#c9bbff" stroke-width="11"/><text x="16" y="53" font-family="Arial,sans-serif" font-weight="bold" font-size="29" letter-spacing="3" fill="#38267c">МТУСИ</text><path d="M-4 160h166v13H-4Z" fill="#fff"/></g>
+<g transform="translate(434 145) skewY(15)"><path fill="url(#face)" d="M0 0h75v212H0z"/><path fill="url(#b)" d="M7 25h61v185H7z"/><path fill="#ad9aff" d="M0 0h80v14H0zM0 161h80v13H0z"/></g>
+<path d="M276 184l158-39 75 20-158 39z" fill="white" opacity=".1"/>
+<path fill="#8774e4" d="M0 355l63-22 60 22zm543 0l97-32v32z"/>
+</g>
+<g font-family="Montserrat, DejaVu Sans, sans-serif" fill="#fff">
+  <circle cx="68" cy="72" r="6" fill="#80eff4"/>
+  <text x="88" y="79" font-weight="bold" font-size="19" letter-spacing="2" fill="#d9d3ff">СКФ МТУСИ  /  КЕЙС № 3</text>
+  <text x="59" y="166" font-weight="bold" font-size="62" letter-spacing="-2">Кадровый контур</text>
+  <text x="63" y="224" font-size="25" fill="#e1dcff">Навыки, проекты и резюме студентов</text>
+</g>
+</g>
+</svg>

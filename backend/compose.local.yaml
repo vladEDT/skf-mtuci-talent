@@ -1,0 +1,64 @@
+name: mtuci-backend
+services:
+  db:
+    image: postgres:18.6-trixie
+    environment:
+      POSTGRES_DB: mtuci
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mtuci"]
+      interval: 2s
+      retries: 20
+  redis:
+    image: redis:8.8.3-alpine3.23
+  app:
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 5s
+    stop_grace_period: 2s
+    networks:
+      default: {}
+      api:
+        aliases: [api]
+    image: ${API_IMAGE:-mtuci-api:local}
+    build: .
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
+      APP_KEY: ${APP_KEY}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_DATABASE: mtuci
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+      CACHE_STORE: redis
+      REDIS_HOST: redis
+      LOG_CHANNEL: stderr
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - ./laravel:/var/www/html
+    ports: ["127.0.0.1:8080:8000"]
+    command: php -d upload_max_filesize=6M -d post_max_size=8M -S 0.0.0.0:8000 -t public router.php
+  mailpit:
+    image: axllent/mailpit:v1.29
+    ports: ["127.0.0.1:8026:8025"]
+volumes:
+  db:
+    name: mtuci_db
+    external: true
+networks:
+  api:
+    name: mtuci-api
+    external: true

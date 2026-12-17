@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Modules\Student\Actions;
+
+use App\Modules\Student\Models\Student;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+final class SearchStudents
+{
+    public function handle(array $filters): Collection
+    {
+        $query = Student::query()->with('owner');
+        foreach (['study_group', 'course', 'program'] as $field) {
+            if (isset($filters[$field])) {
+                $query->where($field, $filters[$field]);
+            }
+        }
+        if (isset($filters['ids'])) {
+            $query->whereIn('id', $filters['ids']);
+        }
+        if (! empty($filters['activity'])) {
+            $query->where($filters['activity'], true);
+        }
+        $pg = DB::getDriverName() === 'pgsql';
+        $values = fn ($key) => $pg ? "json_array_elements_text($key) as entries(value)" : "json_each($key)";
+        foreach ($filters['tags'] ?? [] as $tag) {
+            $query->where(function ($q) use ($values, $tag) {
+                foreach (['skills', 'tools'] as $field) {
+                    $q->orWhereRaw('exists(select 1 from '.$values($field).' where lower(value)=?)', [mb_strtolower($tag)]);
+                }
+            });
+        }
+        $fields = ['name', 'study_group', 'program', 'interests', 'experience', 'achievements'];
+        foreach (preg_split('/[\s,;]+/u', mb_strtolower($filters['q'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) as $term) {
+            $like = '%'.strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+            $query->where(function ($q) use ($fields, $like, $values) {
+                foreach ($fields as $field) {
+                    $q->orWhereRaw("lower($field) like ? escape '!'", [$like]);
+                }
+                foreach (['skills', 'tools'] as $field) {
+                    $q->orWhereRaw('exists(select 1 from '.$values($field)." where lower(value) like ? escape '!')", [$like]);
+                }
+            });
+        }
+        if (isset($filters['sort'])) {
+            $query->orderByRaw('case when experience_months is null then 1 else 0 end')->orderBy('experience_months', $filters['sort'] === 'experience_desc' ? 'desc' : 'asc');
+        }
+
+        return $query->orderBy('id')->get();
+    }
+
+    public function facets(): array
+    {
+        $options = [];
+        foreach (['course', 'study_group', 'program'] as $key) {
+            $options[$key] = Student::distinct()->orderBy($key)->pluck($key);
+        }
+        $options['tags'] = Student::get(['skills', 'tools'])->flatMap(fn (Student $s) => array_merge($s->skills, $s->tools))->countBy()->sortDesc()->keys();
+
+        return $options;
+    }
+}

@@ -1,0 +1,16 @@
+onlyBuiltDependencies:
+  - '@parcel/watcher'
+  - esbuild
+  - sharp
+  - unrs-resolver
+  - vue-demi
+
+# Keep the portable WASI bindings available for CI runners whose CPU cannot
+# execute one of the prebuilt napi-rs native addons.
+supportedArchitectures:
+  os:
+    - current
+    - wasip1-threads
+  cpu:
+    - current
+    - wasm32

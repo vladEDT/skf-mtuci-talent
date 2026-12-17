@@ -1,0 +1,25 @@
+name: mtuci-frontend
+x-node: &node
+  image: node:24.15.0-bookworm-slim
+  user: "${UID:-1000}:${GID:-1000}"
+  working_dir: /app
+  volumes:
+    - ./:/app
+  environment:
+    HOME: /tmp
+    NUXT_TELEMETRY_DISABLED: "1"
+    STORYBOOK_DISABLE_TELEMETRY: "1"
+services:
+  frontend:
+    <<: *node
+    ports: ["127.0.0.1:3000:3000"]
+    networks: [api]
+    command: npm run dev -- --host 0.0.0.0
+  storybook:
+    <<: *node
+    ports: ["127.0.0.1:6006:6006"]
+    command: npm run storybook
+networks:
+  api:
+    name: mtuci-api
+    external: true
