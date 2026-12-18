@@ -7,7 +7,7 @@ defineProps<FloatSelectProps>();
 const model = defineModel<string>({ required: true });
 </script>
 <template>
-  <div class="field field-select">
+  <div class="relative min-w-0">
     <USelectMenu
       :model-value="model || undefined"
       :items="items"
@@ -15,25 +15,24 @@ const model = defineModel<string>({ required: true });
       value-key="value"
       :search-input="items.length > 8 ? { placeholder: 'Поиск…' } : false"
       :aria-label="label"
-      :ui="{
-        base: 'field-trigger',
-        content: 'field-menu',
-        item: 'field-option',
-        itemLabel: 'whitespace-normal break-words',
-      }"
+      :aria-required="required"
+      class="peer"
       @update:model-value="model = $event ?? ''"
     >
       <template #empty>Ничего не найдено</template>
     </USelectMenu>
-    <button
+    <FloatLabel :required="required" :raised="!!model">{{ label }}</FloatLabel>
+    <UButton
       v-if="clearable && model"
       type="button"
-      class="clear-option"
+      class="absolute end-7 top-1/2 -translate-y-1/2"
+      :disabled="disabled"
+      size="xs"
+      color="neutral"
+      variant="ghost"
+      icon="i-lucide-x"
       :aria-label="'Очистить ' + label"
       @click="model = ''"
-    >
-      <UIcon name="i-lucide-x" />
-    </button>
-    <FloatLabel :raised="!!model">{{ label }}</FloatLabel>
+    />
   </div>
 </template>

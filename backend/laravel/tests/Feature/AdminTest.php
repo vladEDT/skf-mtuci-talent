@@ -50,3 +50,9 @@ it('creates an admin profile with a private document and restores the archive', 
     $this->put("$url/$student->id", $fields)->assertSessionHasNoErrors();
     expect(Student::count())->toBe(1);
 });
+
+it('opens structured portfolio rows in MoonShine', function () {
+    $this->actingAs($this->admin, 'moonshine');
+    $this->seed();
+    $this->get('/admin/resource/student-resource/student-form-page/1')->assertOk()->assertSee('Места работы');
+});

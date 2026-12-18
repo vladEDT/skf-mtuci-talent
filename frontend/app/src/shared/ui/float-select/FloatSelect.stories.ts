@@ -23,7 +23,7 @@ const meta = {
       return { args, value };
     },
     template:
-      '<div style="max-width:380px;margin:40px auto"><FloatSelect v-bind="args" v-model="value"/></div>',
+      '<div class="mx-auto my-10 max-w-[380px]"><FloatSelect v-bind="args" v-model="value"/></div>',
   }),
 } satisfies Meta<typeof FloatSelect>;
 export default meta;

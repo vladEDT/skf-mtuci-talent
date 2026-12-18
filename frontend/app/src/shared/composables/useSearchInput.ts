@@ -2,10 +2,10 @@ import { useMediaQuery } from '@vueuse/core';
 
 export function useSearchInput(model: Ref<string>) {
   const compact = useMediaQuery('(max-width: 620px)');
-  const input = ref<HTMLInputElement>();
+  const input = ref<{ inputRef?: HTMLInputElement }>();
   function clear() {
     model.value = '';
-    input.value?.focus();
+    input.value?.inputRef?.focus();
   }
 
   return { input, clear, compact };

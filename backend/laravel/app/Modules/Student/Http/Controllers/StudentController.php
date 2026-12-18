@@ -33,6 +33,21 @@ final class StudentController
         return new StudentResource($save->handle($student ?? new Student, $request->validated(), $request->user()));
     }
 
+    public function diploma(Student $student, string $diploma): StreamedResponse
+    {
+        abort_unless(in_array($diploma, array_column($student->events ?? [], 'diploma'), true), 404);
+        $disk = Storage::disk('local');
+        $path = $student->diplomaPath($diploma);
+        abort_unless($disk->exists($path), 404);
+
+        $mime = $disk->mimeType($path);
+        $extension = match ($mime) {
+            'application/pdf' => 'pdf','image/jpeg' => 'jpg','image/png' => 'png','image/webp' => 'webp',default => abort(404)
+        };
+
+        return $disk->response($path, 'diploma.'.$extension, ['Content-Type' => $mime, 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
     public function resume(Request $request, Student $student): StreamedResponse
     {
         $download = $request->boolean('download');

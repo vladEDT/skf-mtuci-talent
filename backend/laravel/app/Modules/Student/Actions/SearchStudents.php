@@ -31,7 +31,7 @@ final class SearchStudents
                 }
             });
         }
-        $fields = ['name', 'study_group', 'program', 'interests', 'experience', 'achievements'];
+        $fields = ['name', 'study_group', 'program', 'interests', 'portfolio_text', 'experience', 'achievements'];
         foreach (preg_split('/[\s,;]+/u', mb_strtolower($filters['q'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) as $term) {
             $like = '%'.strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
             $query->where(function ($q) use ($fields, $like, $values) {
@@ -43,11 +43,13 @@ final class SearchStudents
                 }
             });
         }
-        if (isset($filters['sort'])) {
-            $query->orderByRaw('case when experience_months is null then 1 else 0 end')->orderBy('experience_months', $filters['sort'] === 'experience_desc' ? 'desc' : 'asc');
+        $rows = $query->orderBy('id')->get();
+        if (! isset($filters['sort'])) {
+            return $rows;
         }
+        $desc = $filters['sort'] === 'experience_desc';
 
-        return $query->orderBy('id')->get();
+        return $rows->sortBy(fn ($s) => $s->experience_months ?? ($desc ? -1 : PHP_INT_MAX), SORT_REGULAR, $desc)->values();
     }
 
     public function facets(): array

@@ -8,17 +8,17 @@ const open = defineModel<boolean>('open', { required: true });
 <template>
   <UModal v-model:open="open" :title="title" :description="description" close-label="Закрыть"
     ><template #footer
-      ><div class="line">
-        <button class="btn white" @click="open = false">Отмена</button
-        ><button
-          class="btn primary"
+      ><div class="flex flex-wrap items-center gap-2">
+        <UButton variant="outline" @click="open = false">Отмена</UButton
+        ><UButton
+          color="primary"
           @click="
             open = false;
             emit('confirm');
           "
         >
           {{ confirm }}
-        </button>
+        </UButton>
       </div></template
     ></UModal
   >

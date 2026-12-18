@@ -1,24 +1,17 @@
 <script setup lang="ts">
 import type { FileInputProps } from './types';
 
-import { useFileInput } from '@/shared/composables/useFileInput';
-
 defineProps<FileInputProps>();
-
-const { name, update } = useFileInput();
+const resume = defineModel<File | null>({ default: null });
 </script>
 <template>
-  <label class="upload line"
-    ><UIcon name="i-lucide-file-up" /><span
-      >{{ name || (required ? 'Загрузить резюме' : 'Заменить резюме')
-      }}<small
-        >PDF до 5 МБ {{ required ? '' : '· без загрузки останется текущий файл' }}</small
-      ></span
-    ><input
-      type="file"
-      name="resume"
-      accept=".pdf,application/pdf"
-      :required="required"
-      @change="update"
-  /></label>
+  <UFileUpload
+    v-model="resume"
+    accept=".pdf,application/pdf"
+    :icon="current ? 'i-lucide-file-check' : 'i-lucide-file-up'"
+    :ui="{ label: 'wrap-anywhere' }"
+    :label="current || 'Загрузить резюме'"
+    :description="required ? 'PDF до 5 МБ' : 'Заменить файл · PDF до 5 МБ'"
+    :file-image="false"
+  />
 </template>

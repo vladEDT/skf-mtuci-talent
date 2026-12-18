@@ -3,6 +3,7 @@
 namespace App\Modules\Student\Models;
 
 use App\Modules\Auth\Models\User;
+use App\Modules\Student\Support\Portfolio;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,24 +11,54 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['name', 'study_group', 'course', 'program', 'skills', 'tools', 'interests', 'experience', 'achievements', 'experience_months', 'contest', 'hackathon', 'download_allowed'])]
+#[Fillable(['projects', 'jobs', 'events', 'name', 'study_group', 'course', 'program', 'skills', 'tools', 'interests', 'experience', 'achievements', 'experience_months', 'contest', 'hackathon', 'download_allowed'])]
 final class Student extends Model
 {
     use SoftDeletes;
 
     protected static function booted(): void
     {
+        self::retrieved(function (self $s) {
+            if ($s->jobs) {
+                $s->experience_months = Portfolio::months($s->jobs);
+            }
+        });
         self::updated(function (self $student) {
+            if ($student->wasChanged('events')) {
+                $removed = array_diff(array_column($student->getOriginal('events') ?? [], 'diploma'), array_column($student->events ?? [], 'diploma'));
+                foreach (array_filter($removed) as $uuid) {
+                    $path = $student->diplomaPath($uuid);
+                    DB::afterCommit(fn () => Storage::disk('local')->delete($path));
+                }
+            }
             $previous = $student->getRawOriginal('resume');
             if ($previous && $student->wasChanged('resume')) {
                 DB::afterCommit(fn () => Storage::disk('local')->delete($previous));
             }
         });
         self::saving(function (self $s) {
+            if ($s->jobs) {
+                $s->experience_months = Portfolio::months($s->jobs);
+            } elseif ($s->isDirty('jobs') && $s->getRawOriginal('jobs')) {
+                $s->experience_months = null;
+            }
+            if ($s->events !== null) {
+                foreach (['hackathon', 'contest'] as $type) {
+                    $s->$type = in_array($type, array_column($s->events, 'type'), true);
+                }
+            }
+            if ($s->isDirty(['projects', 'jobs', 'events'])) {
+                $s->portfolio_text = Portfolio::summary(array_merge($s->projects ?? [], $s->jobs ?? [], $s->events ?? []));
+            }
             if ($s->isDirty('user_id') && $s->exists) {
                 $s->download_allowed = false;
             }
         });
+    }
+
+    public function diplomaPath(string $uuid): string
+    {
+        return "diplomas/{$this->id}/{$uuid}";
     }
 
     public function getStatusLabelAttribute(): string
@@ -74,6 +105,7 @@ final class Student extends Model
     {
         if ($value && request()->hasFile('upload_pdf')) {
             $this->resume = $value;
+            $this->resume_name = request()->file('upload_pdf')->getClientOriginalName();
             $this->download_allowed = false;
         }
     }
@@ -85,6 +117,6 @@ final class Student extends Model
 
     protected function casts(): array
     {
-        return ['skills' => 'array', 'tools' => 'array', 'download_allowed' => 'boolean', 'course' => 'integer', 'experience_months' => 'integer', 'contest' => 'boolean', 'hackathon' => 'boolean'];
+        return ['projects' => 'array', 'jobs' => 'array', 'events' => 'array', 'skills' => 'array', 'tools' => 'array', 'download_allowed' => 'boolean', 'course' => 'integer', 'experience_months' => 'integer', 'contest' => 'boolean', 'hackathon' => 'boolean'];
     }
 }

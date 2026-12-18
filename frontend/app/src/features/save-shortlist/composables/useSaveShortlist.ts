@@ -1,7 +1,10 @@
 import type { Shortlist } from '@/entities/shortlist';
 import type { SaveShortlistProps } from '../model/SaveShortlist';
 
+import { z } from 'zod';
+
 import { shortlists } from '@/entities/shortlist';
+import { useServerErrors } from '@/shared/composables/useServerErrors';
 
 export function useSaveShortlist(
   props: SaveShortlistProps,
@@ -12,12 +15,24 @@ export function useSaveShortlist(
   const title = ref('');
   const target = ref('');
   const existing = ref(false);
+  const state = reactive({ company, title, target });
+  const schema = computed(() =>
+    existing.value
+      ? z.object({ target: z.string().min(1, 'Выберите подборку.') })
+      : z.object({
+          company: z.string().trim().min(1, 'Укажите компанию.'),
+          title: z.string().trim().min(1, 'Укажите название подборки.'),
+        })
+  );
+  const { errors, apply, clear } = useServerErrors(state);
+  watch(existing, clear);
   const choices = ref<Shortlist[]>([]);
   const busy = ref(false);
   const error = ref('');
   const toast = useToast();
   watch(open, async value => {
     if (!value) return;
+    clear();
     choices.value = [];
     company.value = props.editing?.company ?? '';
     title.value = props.editing?.title ?? '';
@@ -54,8 +69,9 @@ export function useSaveShortlist(
         color: 'success',
         actions: [{ label: 'Открыть', onClick: () => navigateTo('/shortlists?list=' + data.id) }],
       });
-    } catch {
-      error.value = 'Не удалось сохранить. Проверьте поля и обновите список кандидатов.';
+    } catch (e) {
+      if (!apply(e))
+        error.value = 'Не удалось сохранить. Проверьте поля и обновите список кандидатов.';
     } finally {
       busy.value = false;
     }
@@ -63,5 +79,18 @@ export function useSaveShortlist(
   const options = computed(() =>
     choices.value.map(c => ({ label: c.company + ' · ' + c.title, value: String(c.id) }))
   );
-  return { company, title, target, existing, choices, busy, error, submit, options };
+  return {
+    state,
+    schema,
+    errors,
+    company,
+    title,
+    target,
+    existing,
+    choices,
+    busy,
+    error,
+    submit,
+    options,
+  };
 }

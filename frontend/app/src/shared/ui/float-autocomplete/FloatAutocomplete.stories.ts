@@ -23,7 +23,7 @@ const meta = {
       return { args, value };
     },
     template:
-      '<div style="max-width:380px;margin:40px auto"><FloatAutocomplete v-bind="args" v-model="value"/></div>',
+      '<div class="mx-auto my-10 max-w-[380px]"><FloatAutocomplete v-bind="args" v-model="value"/></div>',
   }),
 } satisfies Meta<typeof FloatAutocomplete>;
 export default meta;

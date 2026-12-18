@@ -1,4 +1,26 @@
+export interface Project {
+  title: string;
+  url?: string | null;
+  description?: string | null;
+}
+export interface Job {
+  company: string;
+  position: string;
+  start: string;
+  end?: string | null;
+}
+export interface Activity {
+  diploma?: string | null;
+  title: string;
+  type: 'hackathon' | 'contest';
+  result?: string | null;
+}
 export interface Student {
+  projects: Project[] | null;
+  jobs: Job[] | null;
+  events: Activity[] | null;
+  avatar: string | null;
+  resume_name: string | null;
   id: number;
   owner_email: string | null;
   archived: boolean;

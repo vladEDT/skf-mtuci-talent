@@ -18,7 +18,7 @@ RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --opt
     && test -d public/vendor/moonshine \
     && rm -rf tests phpunit.xml /root/.composer/cache /root/.cache/composer \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && printf 'upload_max_filesize=6M\npost_max_size=8M\nexpose_php=Off\nopcache.validate_timestamps=0\n' > "$PHP_INI_DIR/conf.d/app.ini" \
+    && printf 'upload_max_filesize=6M\npost_max_size=32M\nexpose_php=Off\nopcache.validate_timestamps=0\n' > "$PHP_INI_DIR/conf.d/app.ini" \
     && chown -R www-data:www-data storage bootstrap/cache
 COPY docker/app/Caddyfile /etc/frankenphp/Caddyfile
 ENV APP_ENV=production APP_DEBUG=false HOME=/tmp

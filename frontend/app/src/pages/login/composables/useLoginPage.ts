@@ -5,7 +5,7 @@ import { useIntervalFn } from '@vueuse/core';
 
 import { useSession } from '@/entities/session';
 
-import { passwordError } from '../lib/password';
+import { loginSchema } from '../model/schema';
 
 export function useLoginPage() {
   const session = useSession();
@@ -17,6 +17,12 @@ export function useLoginPage() {
   const sent = ref(false);
   const busy = ref(false);
   const error = ref('');
+  const state = reactive({ email, code, password, confirmation });
+  const schema = computed(() => loginSchema(mode.value, sent.value));
+  const fieldError = ref<string>();
+  watch([email, code, password, confirmation], () => {
+    fieldError.value = undefined;
+  });
   const success = ref(false);
   const resetting = computed(() => mode.value === 'reset');
   const needsPassword = computed(
@@ -54,10 +60,12 @@ export function useLoginPage() {
     password.value = '';
     confirmation.value = '';
     code.value = '';
+    fieldError.value = undefined;
     error.value = '';
   }
   async function submit(resend = false) {
     if (busy.value) return;
+    fieldError.value = undefined;
     error.value = '';
     success.value = false;
     const address = email.value.trim().toLowerCase();
@@ -73,8 +81,6 @@ export function useLoginPage() {
         code.value = '';
         return;
       } else if (resetting.value) {
-        error.value = passwordError(password.value, confirmation.value);
-        if (error.value) return;
         await session.resetPassword({
           email: address,
           code: code.value,
@@ -94,15 +100,18 @@ export function useLoginPage() {
       const status = (e as ApiError).status;
       if (status === 429) error.value = 'Слишком много попыток. Попробуйте позже.';
       else if (status !== 422) error.value = 'Не удалось связаться с сервисом. Попробуйте ещё раз.';
-      else if (mode.value === 'password') error.value = 'Неверная почта или пароль.';
+      else if (mode.value === 'password') fieldError.value = 'Неверная почта или пароль.';
       else if (sent.value)
-        error.value = 'Код неверный или устарел. Проверьте письмо или запросите новый код.';
-      else error.value = 'Проверьте адрес почты.';
+        fieldError.value = 'Код неверный или устарел. Проверьте письмо или запросите новый код.';
+      else fieldError.value = 'Проверьте адрес почты.';
     } finally {
       busy.value = false;
     }
   }
   return {
+    state,
+    schema,
+    fieldError,
     mode,
     email,
     password,

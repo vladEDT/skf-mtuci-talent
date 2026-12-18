@@ -86,3 +86,42 @@ it('reserves staff profile writes for the admin panel', function () {
     $this->getJson("$url/1")->assertNotFound();
     $this->postJson($url, $this->fields)->assertForbidden();
 });
+
+it('validates and stores portfolio rows, counts overlapping months once and keeps the PDF', function () {
+    Sanctum::actingAs($this->student, ['api']);
+    $url = '/api/v1/students/1';
+    $jobs = [['company' => 'Campus', 'position' => 'Backend', 'start' => '2024-01', 'end' => '2024-04'], ['company' => 'Labs', 'position' => 'QA', 'start' => '2024-03', 'end' => '2024-06']];
+    $this->putJson($url, $this->fields + ['projects' => [['title' => 'Тест', 'url' => 'javascript:alert(1)']], 'jobs' => [array_replace($jobs[0], ['end' => '2023-12'])]])->assertJsonValidationErrors(['projects.0.url', 'jobs.0.end']);
+    $result = $this->post($url, $this->fields + ['_method' => 'PUT', 'avatar' => UploadedFile::fake()->image('photo.png', 240, 210), 'projects' => json_encode([['title' => 'Portal', 'url' => 'https://example.org']]), 'jobs' => json_encode($jobs), 'events' => json_encode([['type' => 'contest', 'title' => 'Кубок']])], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('data.experience_months', 6)->assertJsonPath('data.hackathon', false)->assertJsonPath('data.contest', true);
+    expect($result->json('data.avatar'))->toStartWith('data:image/jpeg;base64,');
+    $this->get($url.'/resume')->assertOk();
+    Sanctum::actingAs($this->staff, ['api']);
+    $this->getJson('/api/v1/students?q=portal%20campus&activity=contest')->assertJsonCount(1, 'data');
+    Sanctum::actingAs($this->student, ['api']);
+    $this->putJson($url, $this->fields + ['jobs' => [], 'events' => [], 'projects' => []])->assertOk()->assertJsonPath('data.experience_months', null)->assertJsonPath('data.contest', false);
+});
+
+it('protects diplomas and keeps them attached to the right event', function () {
+    $url = '/api/v1/students/1';
+    $event = ['type' => 'contest', 'title' => 'Кубок'];
+    $pdf = fn () => UploadedFile::fake()->createWithContent('award.pdf', file_get_contents(database_path('seeders/pdf/0.pdf')));
+    Sanctum::actingAs($this->student, ['api']);
+    $save = fn ($events, $files = []) => $this->post($url, $this->fields + ['_method' => 'PUT', 'events' => json_encode($events), 'diplomas' => $files], ['Accept' => 'application/json']);
+    $save([$event], [UploadedFile::fake()->createWithContent('invalid.pdf', 'not a document')])->assertJsonValidationErrors('diplomas.0');
+    $save([$event], [1 => $pdf()])->assertJsonValidationErrors('events');
+    $save([$event + ['diploma' => fake()->uuid()]])->assertJsonValidationErrors('events');
+    $saved = $save([['type' => 'hackathon', 'title' => 'ИТ'], $event], [1 => $pdf()])->assertOk()->json('data.events.1');
+    $uri = $url.'/diplomas/'.$saved['diploma'];
+    $save([$saved])->assertOk();
+    $this->get($uri)->assertOk()->assertHeader('content-type', 'application/pdf');
+    Sanctum::actingAs(User::firstOrCreate(['email' => 'second@mtuci.test']), ['api']);
+    $this->get($uri)->assertForbidden();
+    Sanctum::actingAs($this->staff, ['api']);
+    $this->get($uri)->assertOk();
+    Sanctum::actingAs($this->student, ['api']);
+    $replacement = $save([$saved], [UploadedFile::fake()->image('scan.png')])->assertOk()->json('data.events.0.diploma');
+    $this->get($uri)->assertNotFound();
+    $this->get("$url/diplomas/$replacement")->assertOk()->assertHeader('content-type', 'image/png');
+    $save([])->assertOk();
+    $this->get("$url/diplomas/$replacement")->assertNotFound();
+});

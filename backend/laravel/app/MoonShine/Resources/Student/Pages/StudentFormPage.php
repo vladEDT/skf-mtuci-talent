@@ -3,12 +3,15 @@
 namespace App\MoonShine\Resources\Student\Pages;
 
 use App\Modules\Auth\Models\User;
+use App\Modules\Student\Support\Portfolio;
 use Illuminate\Validation\Rule;
 use MoonShine\Contracts\Core\TypeCasts\DataWrapperContract;
 use MoonShine\Laravel\Pages\Crud\FormPage;
 use MoonShine\UI\Components\Layout\Box;
 use MoonShine\UI\Fields\Checkbox;
 use MoonShine\UI\Fields\File;
+use MoonShine\UI\Fields\Hidden;
+use MoonShine\UI\Fields\Json;
 use MoonShine\UI\Fields\Number;
 use MoonShine\UI\Fields\Select;
 use MoonShine\UI\Fields\Text;
@@ -28,7 +31,10 @@ final class StudentFormPage extends FormPage
             Text::make('Инструменты через запятую', 'tool_names'),
             Text::make('Интересы', 'interests'),
             Number::make('Опыт в месяцах', 'experience_months')->min(0)->max(600)->nullable(),
-            Textarea::make('Проекты и опыт', 'experience'),
+            Textarea::make('Прежнее описание', 'experience'),
+            Json::make('Проекты', 'projects')->fields([Text::make('Название', 'title'), Text::make('URL', 'url'), Textarea::make('Описание', 'description')])->creatable()->removable(),
+            Json::make('Места работы', 'jobs')->fields([Text::make('Компания', 'company'), Text::make('Должность', 'position'), Text::make('С ГГГГ-ММ', 'start'), Text::make('По ГГГГ-ММ', 'end')])->creatable()->removable(),
+            Json::make('Мероприятия', 'events')->fields([Select::make('Тип', 'type')->options(['contest' => 'Конкурс', 'hackathon' => 'Хакатон']), Text::make('Название', 'title'), Text::make('Результат', 'result'), Hidden::make('diploma')])->creatable()->removable(),
             Textarea::make('Достижения', 'achievements'),
             Checkbox::make('Участие в хакатонах', 'hackathon'),
             Checkbox::make('Участие в конкурсах', 'contest'),
@@ -39,7 +45,7 @@ final class StudentFormPage extends FormPage
 
     protected function rules(DataWrapperContract $item): array
     {
-        return [
+        return Portfolio::rules() + [
             'name' => 'required|string|max:180',
             'user_id' => ['nullable', Rule::exists('users', 'id')->where('role', 'student'), Rule::unique('students', 'user_id')->ignore($item->getKey())],
             'course' => 'required|integer|between:1,6',

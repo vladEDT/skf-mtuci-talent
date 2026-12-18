@@ -2,6 +2,7 @@
 
 namespace App\Modules\Student\Actions;
 
+use App\Modules\Student\Support\Portfolio;
 use Illuminate\Support\Collection;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -22,7 +23,7 @@ final class ExportStudents
         $sheet->getRowDimension(1)->setRowHeight(26);
         foreach ($students as $i => $s) {
             $row = $i + 2;
-            $values = [$s->name, $s->study_group, $s->course, $s->program, implode(', ', $s->skills), implode(', ', $s->tools), $s->interests, $s->experience, $s->achievements, $s->experience_months, $s->hackathon ? 'Да' : 'Нет', $s->contest ? 'Да' : 'Нет'];
+            $values = [$s->name, $s->study_group, $s->course, $s->program, implode(', ', $s->skills), implode(', ', $s->tools), $s->interests, trim(($s->experience ?? '')."\n".Portfolio::summary(array_merge($s->projects ?? [], $s->jobs ?? []))), trim(($s->achievements ?? '')."\n".Portfolio::summary($s->events ?? [])), $s->experience_months, $s->hackathon ? 'Да' : 'Нет', $s->contest ? 'Да' : 'Нет'];
             foreach ($values as $j => $value) {
                 $sheet->setCellValueExplicit([$j + 1, $row], $value ?? '', $j === 2 || ($j === 9 && $value !== null) ? DataType::TYPE_NUMERIC : DataType::TYPE_STRING);
             }

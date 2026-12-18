@@ -29,7 +29,6 @@ export function useFloatAutocomplete(props: AutocompleteOptions, model: Ref<stri
     items.value.filter(s => !chips.value.some(c => c.toLowerCase() === s.toLowerCase()))
   );
   function commit(value = text.value) {
-    input.value?.setCustomValidity('');
     warning.value = '';
     if (!props.multiple) {
       model.value = value.trim();
@@ -46,7 +45,6 @@ export function useFloatAutocomplete(props: AutocompleteOptions, model: Ref<stri
         [...list, tag].join(', ').length > props.maxlength
       ) {
         warning.value = 'До 40 значений, каждое до 70 символов. Сократите список.';
-        input.value?.setCustomValidity(warning.value);
         return;
       }
       list.push(tag);
@@ -61,7 +59,6 @@ export function useFloatAutocomplete(props: AutocompleteOptions, model: Ref<stri
     list.splice(i, 1);
     model.value = list.join(', ');
     warning.value = '';
-    input.value?.setCustomValidity('');
   }
   function select(item: string) {
     commit(item);
@@ -71,7 +68,6 @@ export function useFloatAutocomplete(props: AutocompleteOptions, model: Ref<stri
   function onInput(e: Event) {
     const v = (e.target as HTMLInputElement).value;
     warning.value = '';
-    input.value?.setCustomValidity('');
     text.value = v;
     if (props.multiple && /[,;\n]/.test(v) && !(e as InputEvent).isComposing) commit(v);
   }

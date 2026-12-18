@@ -1,41 +1,109 @@
 import type { DirectoryKind } from '@/entities/student';
+import type { ApiError } from '@/shared/api';
+import type { EditorExtras, EditorWarnings } from '../model/fields';
+import type { Entry, Section } from '../model/portfolio';
 
 import { useSession } from '@/entities/session';
 import { students } from '@/entities/student';
+import { useServerErrors } from '@/shared/composables/useServerErrors';
 
+import { entry, portfolioOf, thisMonth, validateEntries } from '../lib/portfolio';
 import { editorValues, prepareForm } from '../lib/studentForm';
+import { validateProfile } from '../lib/validation';
 
 export function useStudentEditor() {
   const session = useSession();
-
   const id = Number(useRoute().params.id || 0);
-
   const request = useAsyncData('edit-' + id, () => (id ? students.get(id) : Promise.resolve(null)));
   const back = id ? '/students/' + id : session.home;
   const busy = ref(false);
   const error = ref('');
-
+  const warnings = reactive<EditorWarnings>({});
+  const extras = reactive<EditorExtras>({
+    resume: null,
+    avatar: null,
+    download_allowed: false,
+  });
   const values = reactive(editorValues());
-  watch(request.data, student => Object.assign(values, editorValues(student)), { immediate: true });
+  const portfolio = reactive(portfolioOf());
+  const month = thisMonth();
+  function add(section: Section) {
+    portfolio[section.key].push(entry(section));
+  }
+  function remove(section: Section, i: number) {
+    portfolio[section.key].splice(i, 1);
+  }
+  const state = reactive({ ...toRefs(portfolio), ...toRefs(values), ...toRefs(extras) });
+  const { errors, apply, clear } = useServerErrors(state);
+  watch(
+    request.data,
+    student => {
+      Object.assign(values, editorValues(student));
+      Object.assign(portfolio, portfolioOf(student));
+      extras.download_allowed = !!student?.download_allowed;
+    },
+    { immediate: true }
+  );
   function suggestions(kind: DirectoryKind) {
     return (query: string) => students.suggest(kind, query);
   }
-  async function submit(e: Event) {
-    const body = new FormData(e.target as HTMLFormElement);
-    error.value = prepareForm(body, values);
-    if (error.value) return;
+  function removeDiploma(row: Entry) {
+    row.diploma = null;
+    Reflect.deleteProperty(row.values, 'diploma');
+  }
+  function validate() {
+    return [
+      ...validateProfile(values, extras, !request.data.value?.resume_url, warnings),
+      ...validateEntries(portfolio),
+    ];
+  }
+  async function submit() {
+    if (busy.value) return;
+    clear();
+    error.value = '';
+    const body = prepareForm(values, extras, portfolio);
+    const files = [...body.values()].filter((item): item is File => typeof item !== 'string');
+    if (
+      files.length > 17 ||
+      files.reduce((sum, file) => sum + file.size, 0) > 30 * 1024 * 1024 ||
+      portfolio.events.filter(r => r.diploma).length > 15
+    ) {
+      error.value =
+        'За одно сохранение можно загрузить до 15 дипломов и до 30 МБ файлов. Добавьте остальные после сохранения.';
+      return;
+    }
     busy.value = true;
     try {
       const saved = await students.save(id, body);
       if (session.user) session.user.profile_id = saved.id;
       clearNuxtData(['student-' + id, 'edit-' + id]);
       await navigateTo('/students/' + saved.id);
-    } catch {
-      error.value = 'Не удалось сохранить. Проверьте поля, повторы навыков и формат PDF.';
+    } catch (e) {
+      if (Object.keys((e as ApiError).data?.errors ?? {}).some(key => key.startsWith('diplomas'))) {
+        error.value = 'Проверьте дипломы. Поддерживаются PDF, JPG, PNG и WebP до 5 МБ на файл.';
+      } else if (!apply(e)) error.value = 'Не удалось сохранить профиль. Попробуйте ещё раз.';
     } finally {
       busy.value = false;
     }
   }
-
-  return { id, back, request, values, submit, busy, error, suggestions };
+  return {
+    id,
+    portfolio,
+    add,
+    remove,
+    removeDiploma,
+    month,
+    back,
+    request,
+    values,
+    extras,
+    state,
+    warnings,
+    errors,
+    validate,
+    submit,
+    busy,
+    error,
+    suggestions,
+  };
 }

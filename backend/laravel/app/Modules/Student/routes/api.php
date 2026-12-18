@@ -14,5 +14,6 @@ Route::middleware(['api', 'auth:sanctum', 'abilities:api'])->prefix('api/v1/stud
     Route::post('/', 'save')->can('create', Student::class);
     Route::get('/{student}', 'show')->whereNumber('student')->can('view', 'student');
     Route::put('/{student}', 'save')->whereNumber('student')->can('update', 'student');
+    Route::get('/{student}/diplomas/{diploma}', 'diploma')->whereNumber('student')->whereUuid('diploma')->can('view', 'student');
     Route::get('/{student}/resume', 'resume')->whereNumber('student')->can('view', 'student');
 });

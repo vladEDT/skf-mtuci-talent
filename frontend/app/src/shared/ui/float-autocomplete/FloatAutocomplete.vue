@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FloatAutocompleteProps } from './types';
+import type { FloatAutocompleteEmits, FloatAutocompleteProps } from './types';
 
 import { useFloatAutocomplete } from '@/shared/composables/useFloatAutocomplete';
 import { FloatLabel } from '@/shared/ui/float-label';
@@ -8,6 +8,8 @@ const props = defineProps<FloatAutocompleteProps>();
 const model = defineModel<string>({ required: true });
 
 const id = useId();
+const emit = defineEmits<FloatAutocompleteEmits>();
+const { ariaAttrs, emitFormBlur, emitFormInput, emitFormFocus } = useFormField({ id });
 const {
   input,
   focused,
@@ -23,18 +25,35 @@ const {
   remove,
   select,
 } = useFloatAutocomplete(props, model, id);
+watch(warning, value => emit('warning', value));
+watch(model, () => emitFormInput());
 </script>
 <template>
-  <div class="field-stack suggest">
-    <div class="field chip-box" :class="{ filled: chips.length }" @click="input?.focus()">
-      <span v-for="(chip, i) in chips" :key="chip" class="chip"
+  <div class="relative min-w-0">
+    <div
+      class="relative flex min-h-14 cursor-text flex-wrap items-center gap-1.5 rounded-xl bg-white px-4 pt-5 pb-1.5 ring-1 ring-stroke ring-inset transition-shadow focus-within:ring-2 focus-within:ring-primary has-[[aria-invalid=true]]:ring-2 has-[[aria-invalid=true]]:ring-error"
+      @click="input?.focus()"
+    >
+      <UBadge
+        v-for="(chip, i) in chips"
+        :key="chip"
+        variant="soft"
+        class="max-w-full gap-1 rounded-lg text-sm whitespace-normal wrap-anywhere"
         >{{ chip
-        }}<button type="button" :aria-label="'Убрать ' + chip" @click.stop="remove(i)">
-          <UIcon name="i-lucide-x" /></button
-      ></span>
+        }}<UButton
+          type="button"
+          size="xs"
+          class="p-0.5"
+          icon="i-lucide-x"
+          variant="ghost"
+          :aria-label="'Убрать ' + chip"
+          @click.stop="remove(i)"
+      /></UBadge>
       <input
         :id="id"
         ref="input"
+        v-bind="ariaAttrs"
+        class="min-w-20 flex-1 bg-transparent text-base/6 outline-none"
         :value="text"
         autocomplete="off"
         role="combobox"
@@ -45,29 +64,45 @@ const {
         :required="required && !chips.length"
         :maxlength="maxlength"
         @input="onInput"
-        @focus="focused = true"
+        @focus="
+          focused = true;
+          emitFormFocus();
+        "
         @click="focused = true"
         @keydown="key"
-        @blur="blur"
+        @blur="
+          blur();
+          emitFormBlur();
+        "
       />
-      <FloatLabel :html-for="id" :raised="!!model || !!text || focused">{{ label }}</FloatLabel>
+      <FloatLabel :required="required" :html-for="id" :raised="!!model || !!text || focused">{{
+        label
+      }}</FloatLabel>
     </div>
-    <div v-if="focused && options.length" :id="id + '-menu'" role="listbox" class="suggest-menu">
-      <button
+    <div
+      v-if="focused && options.length"
+      :id="id + '-menu'"
+      role="listbox"
+      class="absolute inset-x-0 top-full z-30 mt-1 max-h-60 overflow-y-auto rounded-xl bg-white p-1.5 shadow-xl ring-1 ring-stroke"
+    >
+      <UButton
         v-for="(item, i) in options"
         :id="id + '-' + i"
         :key="item"
+        variant="ghost"
         type="button"
         tabindex="-1"
         role="option"
+        class="block w-full font-medium whitespace-normal rounded-lg px-3 py-2 text-start text-sm wrap-anywhere hover:bg-lilac aria-selected:bg-lilac aria-selected:text-primary"
         :aria-selected="index === i"
         @mousedown.prevent
         @click="select(item)"
       >
         {{ item }}
-      </button>
+      </UButton>
     </div>
-    <small v-if="warning" role="alert">{{ warning }}</small
-    ><small v-else-if="failed">Подсказки недоступны. Можно ввести своё значение.</small>
+    <small v-if="failed" class="text-subtle"
+      >Подсказки недоступны. Можно ввести своё значение.</small
+    >
   </div>
 </template>

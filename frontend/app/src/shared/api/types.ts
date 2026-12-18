@@ -12,4 +12,5 @@ export type Auth = {
 
 export interface ApiError {
   status?: number;
+  data?: { errors?: Record<string, string[]> };
 }

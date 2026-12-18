@@ -52,7 +52,7 @@ services:
     volumes:
       - ./laravel:/var/www/html
     ports: ["127.0.0.1:8080:8000"]
-    command: php -d upload_max_filesize=6M -d post_max_size=8M -S 0.0.0.0:8000 -t public router.php
+    command: php -d upload_max_filesize=6M -d post_max_size=32M -S 0.0.0.0:8000 -t public router.php
   mailpit:
     image: axllent/mailpit:v1.29
     ports: ["127.0.0.1:8026:8025"]

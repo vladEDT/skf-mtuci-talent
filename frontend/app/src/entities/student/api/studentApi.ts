@@ -3,6 +3,8 @@ import type { CatalogResult, DirectoryKind, Filters, Student } from '../model/ty
 import { api } from '@/shared/api';
 
 export const students = {
+  diploma: (id: number, uuid: string) =>
+    api<Blob>('/students/' + id + '/diplomas/' + uuid, { responseType: 'blob' }),
   resume: (id: number, download: boolean) =>
     api<Blob>('/students/' + id + '/resume' + (download ? '?download=1' : ''), {
       responseType: 'blob',

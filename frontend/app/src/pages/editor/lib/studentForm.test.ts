@@ -1,29 +1,61 @@
 import { expect, it } from 'vitest';
 
+import { portfolioOf, validateEntries } from './portfolio';
 import { editorValues, prepareForm } from './studentForm';
 
-it('передаёт курс, списки навыков, участие и согласие в формате Laravel', () => {
-  const values = { ...editorValues(), course: '3', skills: 'Python, SQL, Python', tools: 'Git' };
-  const body = new FormData();
-  body.set('contest', 'on');
-  body.set('download_allowed', 'on');
-  expect(prepareForm(body, values)).toBe('');
-  expect(body.getAll('skills[]')).toEqual(['Python', 'SQL']);
-  expect(body.getAll('tools[]')).toEqual(['Git']);
-  expect(body.get('course')).toBe('3');
-  expect(body.get('contest')).toBe('1');
-  expect(body.get('hackathon')).toBe('0');
-  expect(body.get('download_allowed')).toBe('1');
-  expect(body.has('resume')).toBe(false);
+it('пропускает пустые строки и сохраняет ссылки и навыки', () => {
+  const data = portfolioOf();
+  const project = data.projects[0]!;
+  project.values.title = 'Кампус';
+  project.values.url = 'javascript:alert(1)';
+  expect(validateEntries(data)[0]?.name).toBe('projects.0.url');
+  project.values.url = 'https://example.org';
+  expect(validateEntries(data)).toEqual([]);
+  const form = prepareForm(
+    { ...editorValues(), skills: 'Go, SQL, Go' },
+    { avatar: null, resume: null, download_allowed: true },
+    data
+  );
+  expect(form.getAll('skills[]')).toEqual(['Go', 'SQL']);
+  expect(form.get('jobs')).toBe('[]');
+  expect(form.get('download_allowed')).toBe('1');
+  expect(form.has('resume')).toBe(false);
+  expect(JSON.parse(String(form.get('projects')))[0].title).toBe('Кампус');
 });
-it('требует курс и хотя бы один навык', () => {
-  const values = editorValues();
-  expect(prepareForm(new FormData(), values)).toContain('курс');
-  values.course = '1';
-  expect(prepareForm(new FormData(), values)).toContain('навык');
+it('проверяет даты работы и обязательные поля', () => {
+  const data = portfolioOf();
+  Object.assign(data.jobs[0]!.values, { start: '2025-03', end: '2025-02' });
+  expect(validateEntries(data).map(x => x.name)).toEqual([
+    'jobs.0.company',
+    'jobs.0.position',
+    'jobs.0.end',
+  ]);
 });
-it('отклоняет слишком большой PDF', () => {
-  const body = new FormData();
-  body.set('resume', new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'cv.pdf'));
-  expect(prepareForm(body, { ...editorValues(), course: '1', skills: 'SQL' })).toContain('5 МБ');
+
+it('сериализует выбранные файлы и несколько мест работы', () => {
+  const data = portfolioOf();
+  const row = data.jobs[0]!;
+  Object.assign(row.values, { company: 'Лаборатория', position: 'Стажёр', start: '2024-01' });
+  data.jobs.push({ id: 42, values: { ...row.values, company: 'Кампус' } });
+  const resume = new File(['%PDF-'], 'cv.pdf');
+  const avatar = new File(['photo'], 'photo.jpg');
+  const form = prepareForm(editorValues(), { resume, avatar, download_allowed: false }, data);
+  expect(JSON.parse(String(form.get('jobs')))).toHaveLength(2);
+  expect((form.get('resume') as File).name).toBe('cv.pdf');
+  expect((form.get('avatar') as File).name).toBe('photo.jpg');
+});
+
+it('связывает диплом с мероприятием после пропуска пустых строк', () => {
+  const data = portfolioOf();
+  const diploma = new File(['scan'], 'award.jpg');
+  data.events.push({ id: 9, values: { type: 'contest', title: 'Кубок' }, diploma });
+  const form = prepareForm(
+    editorValues(),
+    { resume: null, avatar: null, download_allowed: false },
+    data
+  );
+  expect((form.get('diplomas[0]') as File).name).toBe('award.jpg');
+  expect(validateEntries(data)).toEqual([]);
+  data.events[1]!.diploma = new File(['x'], 'bad.svg');
+  expect(validateEntries(data)[0]?.name).toBe('events.1.diploma');
 });

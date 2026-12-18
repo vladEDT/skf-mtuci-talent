@@ -8,8 +8,6 @@ export const fields = [
   ['skills', 'Навыки', 1000],
   ['tools', 'Технологии и инструменты', 1000],
   ['interests', 'Интересы', 1000],
-  ['experience_months', 'Опыт в месяцах', 3],
-  ['experience', 'Опыт и проекты', 5000],
   ['achievements', 'Достижения', 3000],
 ] as const;
 export const courses = Array.from({ length: 6 }, (_, i) => ({
@@ -29,3 +27,18 @@ export function hasSuggestions(key: FieldKey): key is DirectoryKind {
     key === 'interests'
   );
 }
+
+export interface EditorExtras {
+  resume: File | null;
+  avatar: File | null;
+  download_allowed: boolean;
+}
+export type EditorWarnings = Partial<Record<DirectoryKind, string>>;
+export const hints: Partial<Record<FieldKey, string>> = {
+  skills: 'Запятая, Tab или Enter добавляют значение. Можно ввести своё.',
+};
+
+export const groups = [
+  { title: 'Студент и обучение', icon: 'i-lucide-graduation-cap', fields: fields.slice(0, 4) },
+  { title: 'Компетенции и интересы', icon: 'i-lucide-layers', fields: fields.slice(4, 7) },
+];

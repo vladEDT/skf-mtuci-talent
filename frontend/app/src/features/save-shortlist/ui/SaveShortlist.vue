@@ -10,8 +10,20 @@ const open = defineModel<boolean>('open', { required: true });
 const props = defineProps<SaveShortlistProps>();
 const emit = defineEmits<SaveShortlistEmits>();
 
-const { company, title, target, existing, choices, busy, error, submit, options } =
-  useSaveShortlist(props, open, list => emit('saved', list));
+const {
+  state,
+  schema,
+  errors,
+  company,
+  title,
+  target,
+  existing,
+  choices,
+  busy,
+  error,
+  submit,
+  options,
+} = useSaveShortlist(props, open, list => emit('saved', list));
 </script>
 <template>
   <UModal
@@ -20,43 +32,67 @@ const { company, title, target, existing, choices, busy, error, submit, options 
     :description="editing ? 'Название видите только вы.' : 'Выбрано студентов: ' + ids.length"
     close-label="Закрыть"
   >
-    <template #body
-      ><form class="modal-form" @submit.prevent="submit">
-        <div v-if="!editing && choices.length" class="tabs">
-          <button type="button" class="btn" :aria-pressed="!existing" @click="existing = false">
-            Новая</button
-          ><button type="button" class="btn" :aria-pressed="existing" @click="existing = true">
-            В существующую
-          </button>
+    <template #body>
+      <UForm
+        :key="String(existing)"
+        :state="state"
+        :schema="schema"
+        novalidate
+        class="grid gap-4"
+        @submit="submit"
+      >
+        <div
+          v-if="!editing && choices.length"
+          class="grid grid-cols-2 gap-1 rounded-xl bg-violet-50 p-1"
+        >
+          <UButton
+            type="button"
+            variant="ghost"
+            class="aria-pressed:bg-white"
+            :aria-pressed="!existing"
+            @click="existing = false"
+            >Новая</UButton
+          >
+          <UButton
+            type="button"
+            variant="ghost"
+            class="aria-pressed:bg-white"
+            :aria-pressed="existing"
+            @click="existing = true"
+            >В существующую</UButton
+          >
         </div>
-        <template v-if="existing">
+        <UFormField
+          v-if="existing"
+          name="target"
+          :error="errors.target"
+          help="Студенты, которые уже есть в подборке, не продублируются."
+        >
           <FloatSelect v-model="target" label="Выберите подборку" :items="options" />
-          <p>Студенты, которые уже есть в подборке, не продублируются.</p></template
-        >
+        </UFormField>
         <template v-else>
-          <FloatInput
-            v-model="company"
-            label="Компания"
-            required
-            maxlength="120"
-            autocomplete="organization"
-          />
-          <FloatInput
-            v-model="title"
-            label="Название подборки"
-            required
-            maxlength="120"
-            hint="Например, «Стажировка в команде разработки»"
-          />
+          <UFormField name="company" :error="errors.company">
+            <FloatInput
+              v-model="company"
+              label="Компания"
+              required
+              maxlength="120"
+              autocomplete="organization"
+            />
+          </UFormField>
+          <UFormField
+            name="title"
+            :error="errors.title"
+            help="Например, «Стажировка в команде разработки»"
+          >
+            <FloatInput v-model="title" label="Название подборки" required maxlength="120" />
+          </UFormField>
         </template>
-        <p v-if="error" role="alert">{{ error }}</p>
-        <button
-          class="btn primary"
-          :disabled="busy || (existing ? !target : !company.trim() || !title.trim())"
-        >
-          {{ busy ? 'Сохраняем…' : existing ? 'Добавить студентов' : 'Сохранить' }}
-        </button>
-      </form></template
-    ></UModal
-  >
+        <UAlert v-if="error" color="error" variant="soft" :title="error" />
+        <UButton type="submit" size="lg" :loading="busy">{{
+          existing ? 'Добавить студентов' : 'Сохранить'
+        }}</UButton>
+      </UForm>
+    </template>
+  </UModal>
 </template>

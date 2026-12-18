@@ -1,172 +1,99 @@
 <script setup lang="ts">
 import { useSessionControls } from '@/entities/session';
+import { inverseButton } from '@/shared/config/components-configs';
 
 const adminUrl = useRuntimeConfig().public.adminUrl;
 const { session, logout, failed } = useSessionControls();
 </script>
 <template>
   <div>
-    <header class="site-header">
-      <div class="wrap line navigation">
+    <header class="sticky top-0 z-30 bg-linear-[112deg,#30206d,#442c91] text-white shadow-md">
+      <UContainer class="flex min-h-16 items-center justify-between gap-1 md:gap-3 lg:min-h-19">
         <NuxtLink
           :to="session.user ? session.home : '/login'"
-          class="brand line"
+          class="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4"
           aria-label="Талант СКФ МТУСИ — главная"
+          ><img
+            class="w-27 min-[411px]:w-30 md:w-36"
+            src="/brand/talent-light.svg"
+            alt="Талант СКФ МТУСИ"
+            width="146"
+            height="42"
+        /></NuxtLink>
+        <nav
+          v-if="session.user"
+          aria-label="Основная навигация"
+          class="flex gap-0.5 max-md:ml-auto md:gap-1 [&>a]:min-h-10 max-md:[&>a]:w-9 max-md:[&>a]:gap-0 max-md:[&>a]:p-0 md:[&>a]:px-3"
         >
-          <img src="/brand/talent-light.svg" alt="Талант СКФ МТУСИ" width="146" height="42" />
-        </NuxtLink>
-        <nav v-if="session.user" aria-label="Основная навигация" class="line">
           <template v-if="session.staff">
-            <NuxtLink to="/" aria-label="Каталог" class="btn" exact-active-class="muted"
-              ><UIcon name="i-lucide-layout-grid" />Каталог</NuxtLink
+            <UButton
+              to="/"
+              exact
+              v-bind="inverseButton"
+              aria-label="Каталог"
+              active-class="bg-white/15 ring-1 ring-white/10"
+              icon="i-lucide-layout-grid"
+              ><span class="max-md:sr-only">Каталог</span></UButton
             >
-            <NuxtLink to="/shortlists" aria-label="Подборки" class="btn" exact-active-class="muted"
-              ><UIcon name="i-lucide-folders" />Подборки</NuxtLink
+            <UButton
+              to="/shortlists"
+              v-bind="inverseButton"
+              aria-label="Подборки"
+              active-class="bg-white/15 ring-1 ring-white/10"
+              icon="i-lucide-folders"
+              ><span class="max-md:sr-only">Подборки</span></UButton
             >
-            <a :href="adminUrl" class="btn" aria-label="Админка" target="_blank" rel="noopener"
-              ><UIcon name="i-lucide-panels-top-left" />Админка<UIcon
-                class="external"
-                name="i-lucide-arrow-up-right"
-            /></a>
+            <UButton
+              :to="adminUrl"
+              external
+              target="_blank"
+              rel="noopener"
+              v-bind="inverseButton"
+              aria-label="Админка"
+              icon="i-lucide-panels-top-left"
+              ><span class="max-md:sr-only">Админка</span
+              ><UIcon class="hidden size-4 shrink-0 md:block" name="i-lucide-arrow-up-right"
+            /></UButton>
           </template>
-          <NuxtLink v-else to="/profile" aria-label="Мой профиль" class="btn muted"
-            ><UIcon name="i-lucide-user-round" />Мой профиль</NuxtLink
+          <UButton
+            v-else
+            to="/profile"
+            v-bind="inverseButton"
+            class="bg-white/15"
+            aria-label="Мой профиль"
+            icon="i-lucide-user-round"
+            ><span class="max-md:sr-only">Мой профиль</span></UButton
           >
         </nav>
-        <div v-if="session.user" class="account line">
-          <div class="identity">
+        <div v-if="session.user" class="flex items-center gap-4">
+          <div class="hidden text-right text-xs lg:block">
             <strong>{{ session.staff ? 'Сотрудник' : 'Студент' }}</strong
-            ><span :title="session.user.email">{{ session.user.email }}</span>
+            ><span
+              class="block max-w-[18ch] truncate text-[11px] text-violet-100"
+              :title="session.user.email"
+              >{{ session.user.email }}</span
+            >
           </div>
-          <button class="btn" title="Выйти" aria-label="Выйти" @click="logout">
-            <UIcon name="i-lucide-log-out" />Выйти
-          </button>
+          <UButton
+            v-bind="inverseButton"
+            class="h-10 w-9 bg-white/10 sm:w-10"
+            icon="i-lucide-log-out"
+            title="Выйти"
+            aria-label="Выйти"
+            @click="logout"
+          />
         </div>
-      </div>
+      </UContainer>
     </header>
-    <main class="wrap">
-      <p v-if="failed" role="alert">Не удалось выйти. Попробуйте ещё раз.</p>
+    <UContainer as="main" class="pt-5 pb-16 sm:pt-8">
+      <UAlert
+        v-if="failed"
+        class="mb-4"
+        variant="soft"
+        color="error"
+        title="Не удалось выйти. Попробуйте ещё раз."
+      />
       <slot />
-    </main>
+    </UContainer>
   </div>
 </template>
-
-<style scoped>
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 25;
-  background: linear-gradient(112deg, #30206d, #442c91);
-  box-shadow: 0 3px 14px #21125214;
-  color: white;
-}
-.navigation {
-  min-height: 76px;
-  gap: 16px;
-}
-.brand {
-  flex-shrink: 0;
-}
-.brand img {
-  width: 146px;
-  height: auto;
-}
-nav {
-  gap: 5px;
-}
-.site-header .btn {
-  color: #f4f1ff;
-  min-height: 42px;
-  padding-inline: 14px;
-}
-.site-header .btn.muted {
-  background-color: #ffffff21;
-  color: white;
-  box-shadow: inset 0 0 0 1px #ffffff18;
-}
-.site-header .btn:focus-visible {
-  outline-color: white;
-}
-@media (hover: hover) and (pointer: fine) {
-  .site-header .btn:not(.primary):not(:disabled):hover {
-    color: white;
-    background-color: #ffffff30;
-  }
-}
-.external {
-  font-size: 14px;
-}
-.account {
-  gap: 18px;
-}
-.identity {
-  text-align: right;
-  font-size: 12px;
-}
-.identity span {
-  display: block;
-  color: #ded6ff;
-  font-size: 11px;
-  max-width: 18ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.account .btn {
-  font-size: 0;
-  gap: 0;
-  padding: 0;
-  width: 42px;
-  background: #ffffff10;
-}
-.account .iconify {
-  font-size: 20px;
-}
-@media (max-width: 970px) {
-  .identity {
-    display: none;
-  }
-  .navigation {
-    min-height: 68px;
-    gap: 8px;
-  }
-  .site-header nav .btn {
-    padding-inline: 10px;
-  }
-}
-@media (max-width: 760px) {
-  .navigation {
-    min-height: 62px;
-    gap: 4px;
-  }
-  nav {
-    margin-left: auto;
-    gap: 2px;
-  }
-  .site-header nav .btn {
-    font-size: 0;
-    padding: 0;
-    width: 40px;
-    gap: 0;
-  }
-  nav .iconify {
-    font-size: 20px;
-  }
-  .external {
-    display: none;
-  }
-  .brand img {
-    width: 119px;
-  }
-}
-@media (max-width: 410px) {
-  .brand img {
-    width: 108px;
-  }
-  .site-header nav .btn,
-  .account .btn {
-    width: 36px;
-    min-height: 38px;
-  }
-}
-</style>

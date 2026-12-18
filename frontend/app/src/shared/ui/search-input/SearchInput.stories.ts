@@ -15,7 +15,7 @@ const meta = {
       return { args, value };
     },
     template:
-      '<div style="max-width:380px;margin:40px auto"><SearchInput v-bind="args" v-model="value"/></div>',
+      '<div class="mx-auto my-10 max-w-[380px]"><SearchInput v-bind="args" v-model="value"/></div>',
   }),
 } satisfies Meta<typeof SearchInput>;
 export default meta;

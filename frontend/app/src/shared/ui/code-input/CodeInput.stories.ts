@@ -7,7 +7,7 @@ import CodeInput from './CodeInput.vue';
 const meta = {
   title: 'Поля/Код из письма',
   component: CodeInput,
-  args: { modelValue: '', invalid: false },
+  args: { modelValue: '' },
   render: args => ({
     components: { CodeInput },
     setup() {
@@ -15,10 +15,9 @@ const meta = {
       return { args, value };
     },
     template:
-      '<div style="max-width:380px;margin:40px auto"><CodeInput v-bind="args" v-model="value"/></div>',
+      '<div class="mx-auto my-10 max-w-[380px]"><CodeInput v-bind="args" v-model="value"/></div>',
   }),
 } satisfies Meta<typeof CodeInput>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
-export const Invalid: Story = { args: { invalid: true, modelValue: '123456' } };
