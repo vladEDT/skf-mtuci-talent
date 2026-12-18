@@ -14,3 +14,14 @@ export interface AccessToken {
   value: string;
   expiresAt: number;
 }
+
+export interface SignInResult {
+  user: Account;
+  tokens: Tokens;
+}
+export interface PasswordReset {
+  email: string;
+  code: string;
+  password: string;
+  password_confirmation: string;
+}

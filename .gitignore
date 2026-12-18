@@ -8,3 +8,6 @@
 Thumbs.db
 *:Zone.Identifier
 *.log
+/images.env
+/deploy/deploy.pub
+/deploy/deploy

@@ -1,0 +1,33 @@
+{
+    admin off
+}
+
+{$SITE_ADDRESS} {
+    encode zstd gzip
+    header {
+        -Server
+        Referrer-Policy same-origin
+        X-Content-Type-Options nosniff
+        X-Frame-Options SAMEORIGIN
+    }
+
+    @backend path /api /api/* /admin /admin/* /vendor/moonshine/* /up /mtuci.svg /mark.svg /monochrome.svg
+    handle @backend {
+        reverse_proxy talent-api:8080
+    }
+
+    handle /_nuxt/* {
+        root * /srv
+        file_server
+    }
+
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        file_server
+    }
+}
+
+www.{$SITE_ADDRESS} {
+    redir https://{$SITE_ADDRESS}{uri} permanent
+}

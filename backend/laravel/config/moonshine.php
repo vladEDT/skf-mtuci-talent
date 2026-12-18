@@ -24,15 +24,15 @@ use MoonShine\Laravel\Pages\LoginPage;
 use MoonShine\Laravel\Pages\ProfilePage;
 
 return [
-    'title' => env('MOONSHINE_TITLE', 'Кадровый контур'),
+    'title' => env('MOONSHINE_TITLE', 'Талант СКФ МТУСИ'),
     'logo' => '/mtuci.svg',
-    'logo_small' => '/mtuci.svg',
+    'logo_small' => '/mark.svg',
 
     'favicons' => [
-        'apple-touch' => '/vendor/moonshine/apple-touch-icon.png',
-        '32' => '/vendor/moonshine/favicon-32x32.png',
-        '16' => '/vendor/moonshine/favicon-16x16.png',
-        'safari-pinned-tab' => '/vendor/moonshine/safari-pinned-tab.svg',
+        'apple-touch' => '/apple-touch-icon.png',
+        '32' => '/favicon-32x32.png',
+        '16' => '/favicon-16x16.png',
+        'safari-pinned-tab' => '/monochrome.svg',
     ],
 
     // Default flags

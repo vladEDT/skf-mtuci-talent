@@ -1,0 +1,10 @@
+**
+!app/**
+!public/**
+!*.json
+!*.ts
+!eslint.config.mjs
+!pnpm-*.yaml
+!docker/Caddyfile
+!.storybook/**
+**/.env*

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title">
-<title id="title">Кадровый контур · СКФ МТУСИ · Кейс № 3</title>
+<title id="title">Талант СКФ МТУСИ · Кейс № 3</title>
 <defs>
   <linearGradient id="sky" x2="1" y2=".3">
     <stop stop-color="#27185e"/><stop offset=".62" stop-color="#402b89"/><stop offset="1" stop-color="#664ac7"/>
@@ -35,9 +35,9 @@
 <path fill="#8774e4" d="M0 355l63-22 60 22zm543 0l97-32v32z"/>
 </g>
 <g font-family="Montserrat, DejaVu Sans, sans-serif" fill="#fff">
-  <circle cx="68" cy="72" r="6" fill="#80eff4"/>
-  <text x="88" y="79" font-weight="bold" font-size="19" letter-spacing="2" fill="#d9d3ff">СКФ МТУСИ  /  КЕЙС № 3</text>
-  <text x="59" y="166" font-weight="bold" font-size="62" letter-spacing="-2">Кадровый контур</text>
+<g transform="translate(63 38) scale(.93)"><rect width="64" height="64" rx="10" fill="white"/><path fill="#392579" d="M10 14C19 14 26 15 32 19C38 15 45 14 54 14V24C47 24 42 25 37 28V51H27V28C22 25 17 24 10 24Z"/></g>
+<text x="146" y="75" font-weight="bold" font-size="19" letter-spacing="2" fill="#d9d3ff">ХАКАТОН  /  КЕЙС № 3</text>
+<text x="59" y="173" font-weight="bold" font-size="60" letter-spacing="-2">Талант СКФ МТУСИ</text>
   <text x="63" y="224" font-size="25" fill="#e1dcff">Навыки, проекты и резюме студентов</text>
 </g>
 </g>

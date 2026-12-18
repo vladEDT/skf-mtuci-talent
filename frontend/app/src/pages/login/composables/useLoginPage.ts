@@ -1,57 +1,123 @@
 import type { ApiError } from '@/shared/api';
+import type { LoginMode } from '../model/types';
 
 import { useIntervalFn } from '@vueuse/core';
 
 import { useSession } from '@/entities/session';
 
+import { passwordError } from '../lib/password';
+
 export function useLoginPage() {
   const session = useSession();
+  const mode = ref<LoginMode>('code');
   const email = ref('');
+  const password = ref('');
+  const confirmation = ref('');
   const code = ref('');
   const sent = ref(false);
   const busy = ref(false);
   const error = ref('');
-  const seconds = ref(0);
+  const success = ref(false);
+  const resetting = computed(() => mode.value === 'reset');
+  const needsPassword = computed(
+    () => mode.value === 'password' || (resetting.value && sent.value)
+  );
+  const heading = computed(() =>
+    resetting.value
+      ? sent.value
+        ? 'Новый пароль'
+        : 'Установка пароля'
+      : sent.value
+        ? 'Проверьте почту'
+        : 'Вход в систему'
+  );
+  const action = computed(() =>
+    busy.value
+      ? 'Подождите…'
+      : sent.value && resetting.value
+        ? 'Сохранить пароль'
+        : sent.value || mode.value === 'password'
+          ? 'Войти'
+          : 'Получить код'
+  );
+  const waits = reactive({ code: 0, reset: 0 });
+  const seconds = computed(() => (resetting.value ? waits.reset : waits.code));
   useIntervalFn(() => {
-    if (seconds.value > 0) seconds.value--;
+    if (waits.code > 0) waits.code--;
+    if (waits.reset > 0) waits.reset--;
   }, 1000);
-  async function submit(resend = false) {
-    busy.value = true;
+  function change(next: LoginMode) {
+    if (busy.value) return;
+    mode.value = next;
+    sent.value = false;
+    success.value = false;
+    password.value = '';
+    confirmation.value = '';
+    code.value = '';
     error.value = '';
+  }
+  async function submit(resend = false) {
+    if (busy.value) return;
+    error.value = '';
+    success.value = false;
+    const address = email.value.trim().toLowerCase();
+    busy.value = true;
     try {
-      if (!sent.value || resend) {
-        await session.send(email.value.trim());
+      if (mode.value === 'password') {
+        await session.loginWithPassword(address, password.value);
+      } else if (!sent.value || resend) {
+        if (resetting.value) await session.sendPasswordCode(address);
+        else await session.send(address);
+        waits[mode.value] = 60;
         sent.value = true;
         code.value = '';
-        seconds.value = 60;
-      } else {
-        await session.verify(email.value, code.value);
-        await navigateTo(session.home, { replace: true });
-      }
+        return;
+      } else if (resetting.value) {
+        error.value = passwordError(password.value, confirmation.value);
+        if (error.value) return;
+        await session.resetPassword({
+          email: address,
+          code: code.value,
+          password: password.value,
+          password_confirmation: confirmation.value,
+        });
+        mode.value = 'password';
+        password.value = '';
+        confirmation.value = '';
+        code.value = '';
+        sent.value = false;
+        success.value = true;
+        return;
+      } else await session.verify(address, code.value);
+      await navigateTo(session.home, { replace: true });
     } catch (e) {
       const status = (e as ApiError).status;
-      if (status === 419 || status === 409) {
-        location.reload();
-        return;
-      }
-      error.value =
-        status === 429
-          ? 'Слишком много запросов. Подождите минуту.'
-          : status === 422
-            ? sent.value
-              ? 'Код неверный или устарел. Проверьте письмо или запросите новый код.'
-              : 'Проверьте адрес почты.'
-            : 'Не удалось связаться с сервисом. Попробуйте ещё раз.';
+      if (status === 429) error.value = 'Слишком много попыток. Попробуйте позже.';
+      else if (status !== 422) error.value = 'Не удалось связаться с сервисом. Попробуйте ещё раз.';
+      else if (mode.value === 'password') error.value = 'Неверная почта или пароль.';
+      else if (sent.value)
+        error.value = 'Код неверный или устарел. Проверьте письмо или запросите новый код.';
+      else error.value = 'Проверьте адрес почты.';
     } finally {
       busy.value = false;
     }
   }
-  function change() {
-    sent.value = false;
-    seconds.value = 0;
-    error.value = '';
-    code.value = '';
-  }
-
-  return { email, code, sent, busy, error, seconds, submit, change };
+  return {
+    mode,
+    email,
+    password,
+    confirmation,
+    code,
+    sent,
+    busy,
+    error,
+    success,
+    seconds,
+    submit,
+    change,
+    resetting,
+    needsPassword,
+    heading,
+    action,
+  };
 }

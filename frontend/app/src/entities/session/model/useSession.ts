@@ -1,4 +1,4 @@
-import type { AccessToken, Account, Tokens } from './types';
+import type { AccessToken, Account, SignInResult, Tokens } from './types';
 
 import { unauthorized } from '@/shared/api';
 
@@ -63,7 +63,12 @@ export const useSession = defineStore('session', () => {
     }
   }
   async function verify(email: string, code: string) {
-    const result = await sessionApi.verify(email, code);
+    accept(await sessionApi.verify(email, code));
+  }
+  async function loginWithPassword(email: string, password: string) {
+    accept(await sessionApi.loginWithPassword(email, password));
+  }
+  function accept(result: SignInResult) {
     applyTokens(result.tokens);
     user.value = result.user;
   }
@@ -86,6 +91,9 @@ export const useSession = defineStore('session', () => {
     initialize,
     refresh,
     clearSession,
+    loginWithPassword,
+    sendPasswordCode: sessionApi.sendPasswordCode,
+    resetPassword: sessionApi.resetPassword,
     send: sessionApi.send,
     verify,
     logout,

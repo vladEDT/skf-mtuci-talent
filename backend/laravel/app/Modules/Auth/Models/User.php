@@ -14,6 +14,8 @@ final class User extends Authenticatable
 {
     use HasApiTokens;
 
+    protected $hidden = ['password'];
+
     public function setEmailAttribute(string $email): void
     {
         $this->attributes['email'] = mb_strtolower(trim($email));
@@ -21,6 +23,11 @@ final class User extends Authenticatable
 
     protected static function booted(): void
     {
+        self::updating(function (self $user) {
+            if ($user->isDirty(['email', 'role'])) {
+                $user->password = null;
+            }
+        });
         self::updated(function (self $u) {
             if ($u->wasChanged(['email', 'role'])) {
                 $u->tokens()->delete();

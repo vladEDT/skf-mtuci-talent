@@ -4,13 +4,18 @@ namespace App\Modules\Auth\Http\Controllers;
 
 use App\Modules\Auth\Actions\IssueTokenPair;
 use App\Modules\Auth\Actions\LoginCode;
+use App\Modules\Auth\Actions\PasswordLogin;
 use App\Modules\Auth\Actions\RefreshTokenPair;
 use App\Modules\Auth\Actions\RevokeSession;
+use App\Modules\Auth\Actions\SetPassword;
+use App\Modules\Auth\Enums\CodePurpose;
+use App\Modules\Auth\Http\Requests\SetPasswordRequest;
 use App\Modules\Auth\Http\Resources\TokenPairResource;
 use App\Modules\Auth\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 final class SessionController
 {
@@ -41,6 +46,34 @@ final class SessionController
         $codes->consume($email, $data['code']);
         $user = User::firstOrCreate(['email' => $email])->refresh();
 
+        return $this->authenticated($user, $issue);
+    }
+
+    public function password(Request $request, PasswordLogin $login, IssueTokenPair $issue): JsonResponse
+    {
+        $data = $request->validate(['email' => 'required|email|max:254', 'password' => 'required|string|max:72', 'role' => 'prohibited']);
+
+        return DB::transaction(fn () => $this->authenticated($login->handle(mb_strtolower($data['email']), $data['password']), $issue));
+    }
+
+    public function passwordCode(Request $request, LoginCode $codes): Response
+    {
+        $data = $request->validate(['email' => 'required|email|max:254', 'role' => 'prohibited']);
+        $codes->send(mb_strtolower($data['email']), CodePurpose::Password);
+
+        return response()->noContent();
+    }
+
+    public function resetPassword(SetPasswordRequest $request, SetPassword $reset): Response
+    {
+        $data = $request->validated();
+        $reset->handle(mb_strtolower($data['email']), $data['code'], $data['password']);
+
+        return response()->noContent();
+    }
+
+    private function authenticated(User $user, IssueTokenPair $issue): JsonResponse
+    {
         return response()->json(['user' => $this->account($user), 'tokens' => new TokenPairResource($issue->handle($user))])->header('Cache-Control', 'private, no-store');
     }
 

@@ -12,7 +12,7 @@ final class Dashboard extends \MoonShine\Laravel\Pages\Dashboard
 {
     public function getTitle(): string
     {
-        return 'Кадровый контур · СКФ МТУСИ';
+        return 'Талант СКФ МТУСИ';
     }
 
     protected function components(): iterable

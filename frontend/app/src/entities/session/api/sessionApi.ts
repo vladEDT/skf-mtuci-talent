@@ -1,11 +1,17 @@
-import type { Account, Tokens } from '../model/types';
+import type { Account, PasswordReset, SignInResult, Tokens } from '../model/types';
 
 import { api, publicApi } from '@/shared/api';
 
 export const sessionApi = {
+  loginWithPassword: (email: string, password: string) =>
+    publicApi<SignInResult>('/auth/password', { method: 'POST', body: { email, password } }),
+  sendPasswordCode: (email: string) =>
+    publicApi('/auth/password/code', { method: 'POST', body: { email } }),
+  resetPassword: (body: PasswordReset) =>
+    publicApi('/auth/password/reset', { method: 'POST', body }),
   send: (email: string) => publicApi('/auth/code', { method: 'POST', body: { email } }),
   verify: (email: string, code: string) =>
-    publicApi<{ user: Account; tokens: Tokens }>('/auth/verify', {
+    publicApi<SignInResult>('/auth/verify', {
       method: 'POST',
       body: { email, code },
     }),

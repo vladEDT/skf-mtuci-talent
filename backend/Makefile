@@ -1,3 +1,4 @@
+BACKEND_EXEC ?= docker compose exec -T app
 SHELL := /bin/bash
 .PHONY: setup up down test logs network
 network:
@@ -20,7 +21,7 @@ up: network
 down:
 	docker compose down
 test:
-	docker compose exec -T app vendor/bin/pest
-	docker compose exec -T app vendor/bin/pint --test app tests database
+	$(BACKEND_EXEC) vendor/bin/pest
+	$(BACKEND_EXEC) vendor/bin/pint --test app tests database
 logs:
 	docker compose logs -f app

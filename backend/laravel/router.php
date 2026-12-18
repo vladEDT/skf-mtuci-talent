@@ -1,6 +1,6 @@
 <?php
 
-if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/mtuci.svg') {
+if (in_array(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), ['/mtuci.svg', '/mark.svg', '/monochrome.svg', '/favicon.ico', '/favicon-16x16.png', '/favicon-32x32.png', '/apple-touch-icon.png'], true)) {
     return false;
 }
 

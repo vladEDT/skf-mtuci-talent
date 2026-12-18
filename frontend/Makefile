@@ -1,3 +1,4 @@
+FRONTEND_EXEC ?= docker compose exec -T frontend
 .PHONY: setup up down test logs network
 network:
 	@docker network inspect mtuci-api >/dev/null 2>&1 || docker network create mtuci-api
@@ -9,8 +10,8 @@ up: network
 down:
 	docker compose down
 test:
-	docker compose exec -T frontend npm run lint
-	docker compose exec -T frontend npm test
-	docker compose exec -T frontend npm run typecheck
+	$(FRONTEND_EXEC) npm run lint
+	$(FRONTEND_EXEC) npm test
+	$(FRONTEND_EXEC) npm run typecheck
 logs:
 	docker compose logs -f frontend

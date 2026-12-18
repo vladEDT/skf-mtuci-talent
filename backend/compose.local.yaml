@@ -26,7 +26,9 @@ services:
       api:
         aliases: [api]
     image: ${API_IMAGE:-mtuci-api:local}
-    build: .
+    build:
+      context: .
+      target: base
     user: "1000:1000"
     environment:
       HOME: /tmp

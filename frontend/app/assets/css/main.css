@@ -30,15 +30,17 @@ button:disabled {
 button,
 a {
   transition:
-    background 0.16s,
-    color 0.16s;
+    background-color 200ms ease,
+    color 180ms ease,
+    border-color 200ms ease;
 }
-button:hover,
-a:hover {
-  color: #7051cb;
+@media (hover: hover) {
+  :where(button:enabled, a):hover {
+    color: #7051cb;
+  }
 }
 .wrap {
-  width: min(1160px, 92%);
+  width: min(1480px, 94%);
   margin: auto;
 }
 .line {
@@ -54,25 +56,6 @@ a:hover {
   font-size: 17px;
   flex-shrink: 0;
 }
-.top {
-  background: var(--purple);
-  color: white;
-  padding: 8px 0;
-  font-size: 12px;
-}
-header {
-  background: white;
-  border-bottom: 1px solid var(--border);
-  padding: 15px 0;
-}
-.brand {
-  font-size: 19px;
-  color: var(--purple);
-  font-weight: 750;
-  line-height: 1.2;
-  gap: 11px;
-}
-.brand b,
 .avatar {
   display: grid;
   place-items: center;
@@ -81,16 +64,6 @@ header {
   border-radius: 10px;
   width: 42px;
   height: 42px;
-}
-.brand .iconify {
-  font-size: 24px;
-}
-.brand small {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 0.07em;
-  margin-top: 3px;
-  font-weight: 600;
 }
 .btn {
   display: inline-flex;
@@ -108,20 +81,9 @@ header {
   margin-left: -3px;
 }
 .muted,
-.btn:hover,
 .avatar {
   background: var(--soft);
   color: var(--purple);
-}
-.primary,
-.mark.active {
-  background: var(--purple);
-  color: white;
-}
-.primary:hover,
-.mark:hover {
-  background: #5239a4;
-  color: white;
 }
 .white,
 select {
@@ -212,7 +174,6 @@ h3 {
   align-items: center;
   gap: 4px;
 }
-.quick button:hover,
 .quick button[aria-pressed='true'] {
   background: white;
   color: var(--purple);
@@ -249,6 +210,7 @@ select {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
 }
 .panel {
@@ -416,8 +378,17 @@ aside strong {
   color: #ac254e;
   margin-left: auto;
 }
+@media (max-width: 1120px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 900px) {
-  .cards,
   .columns {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -435,25 +406,6 @@ aside strong {
   .hero,
   .panel {
     padding: 17px;
-  }
-  .brand {
-    font-size: 14px;
-    gap: 6px;
-  }
-  .brand b {
-    width: 32px;
-    height: 32px;
-  }
-  .top {
-    font-size: 10px;
-  }
-  nav .btn {
-    font-size: 0;
-    gap: 0;
-    padding: 10px;
-  }
-  nav .iconify {
-    font-size: 19px;
   }
   main.wrap {
     padding-top: 20px;
@@ -497,4 +449,8 @@ aside strong {
   .foot {
     font-size: 11px;
   }
+}
+
+html {
+  scroll-padding-top: 92px;
 }

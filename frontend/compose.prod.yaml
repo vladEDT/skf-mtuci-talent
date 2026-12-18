@@ -1,0 +1,24 @@
+name: talent-frontend
+services:
+  frontend:
+    image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE}
+    restart: unless-stopped
+    logging:
+      driver: local
+      options: {max-size: "10m", max-file: "3"}
+    environment:
+      SITE_ADDRESS: ${DOMAIN:?Set DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificates:/data
+      - config:/config
+    networks: [edge]
+networks:
+  edge:
+    external: true
+    name: talent-edge
+volumes:
+  certificates:
+  config:
