@@ -15,3 +15,14 @@ export interface ShortlistStudent {
   program: string;
   skills: string[];
 }
+
+export interface Recipient {
+  id: number;
+  first_name: string | null;
+  last_name: string | null;
+  email: string;
+}
+export interface SharedList {
+  data: Shortlist;
+  copy_id: number | null;
+}

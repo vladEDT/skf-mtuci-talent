@@ -37,3 +37,16 @@ export function prepareForm(values: EditorValues, extras: EditorExtras, portfoli
   if (extras.resume) body.set('resume', extras.resume);
   return body;
 }
+
+export function onlyJobStatusChanged(before: FormData, after: FormData) {
+  const otherFields = (data: FormData) =>
+    [...data.entries()].filter(([key]) => key !== 'job_status');
+  if (!after.get('job_status') || before.get('job_status') === after.get('job_status'))
+    return false;
+  const previous = otherFields(before);
+  const current = otherFields(after);
+  return (
+    previous.length === current.length &&
+    current.every(([key, value], i) => previous[i]?.[0] === key && previous[i]?.[1] === value)
+  );
+}

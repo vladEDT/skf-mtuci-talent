@@ -10,7 +10,7 @@ use MoonShine\Support\Enums\Action;
 use MoonShine\Support\ListOf;
 
 #[Icon('academic-cap')]
-final class StudentResource extends ModelResource
+class StudentResource extends ModelResource
 {
     protected string $model = Student::class;
 

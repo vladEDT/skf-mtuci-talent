@@ -10,17 +10,21 @@ final class SearchStudents
 {
     public function handle(array $filters): Collection
     {
-        $query = Student::query()->with('owner');
-        foreach (['study_group', 'course', 'program'] as $field) {
+        $query = Student::approved()->with('owner');
+        foreach (['job_status', 'study_group', 'course', 'program'] as $field) {
             if (isset($filters[$field])) {
-                $query->where($field, $filters[$field]);
+                $query->whereIn($field, (array) $filters[$field]);
             }
         }
         if (isset($filters['ids'])) {
             $query->whereIn('id', $filters['ids']);
         }
         if (! empty($filters['activity'])) {
-            $query->where($filters['activity'], true);
+            $query->where(function ($query) use ($filters) {
+                foreach ((array) $filters['activity'] as $activity) {
+                    $query->orWhere($activity, true);
+                }
+            });
         }
         $pg = DB::getDriverName() === 'pgsql';
         $values = fn ($key) => $pg ? "json_array_elements_text($key) as entries(value)" : "json_each($key)";
@@ -56,9 +60,9 @@ final class SearchStudents
     {
         $options = [];
         foreach (['course', 'study_group', 'program'] as $key) {
-            $options[$key] = Student::distinct()->orderBy($key)->pluck($key);
+            $options[$key] = Student::approved()->distinct()->orderBy($key)->pluck($key);
         }
-        $options['tags'] = Student::get(['skills', 'tools'])->flatMap(fn (Student $s) => array_merge($s->skills, $s->tools))->countBy()->sortDesc()->keys();
+        $options['tags'] = Student::approved()->get(['skills', 'tools'])->flatMap(fn (Student $s) => array_merge($s->skills, $s->tools))->countBy()->sortDesc()->keys();
 
         return $options;
     }

@@ -17,8 +17,8 @@ export function useStudentDocument(props: StudentDocumentProps) {
     busy.value = true;
     try {
       const file = props.diploma
-        ? await students.diploma(props.id, props.diploma)
-        : await students.resume(props.id, download);
+        ? await students.diploma(props.id, props.diploma, props.review)
+        : await students.resume(props.id, download, props.review);
       image.value = file.type.startsWith('image/');
       if (download) downloadBlob(file, 'Резюме-' + props.id + '.pdf');
       else preview.value = URL.createObjectURL(file);

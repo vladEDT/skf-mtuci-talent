@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { jobOptions } from '@/entities/student';
 import { FileInput } from '@/shared/ui/file-input';
 import { FloatAutocomplete } from '@/shared/ui/float-autocomplete';
 import { FloatInput } from '@/shared/ui/float-input';
@@ -9,6 +10,7 @@ import { useStudentEditor } from '../composables/useStudentEditor';
 import { occupied } from '../lib/portfolio';
 import { courses, groups, hasSuggestions, hints } from '../model/fields';
 import { eventTypes, sections } from '../model/portfolio';
+import EditorSkeleton from './EditorSkeleton.vue';
 
 const {
   id,
@@ -30,7 +32,7 @@ const {
   error,
   suggestions,
 } = useStudentEditor();
-const { data: s } = await request;
+const { data: s, status } = request;
 </script>
 <template>
   <UButton class="mb-5" variant="link" icon="i-lucide-arrow-left" :to="back">Назад</UButton>
@@ -70,7 +72,19 @@ const { data: s } = await request;
         </UFormField>
       </UCard>
       <UCard>
-        <h2 class="mb-4 text-xl font-bold tracking-tight">Резюме и доступ</h2>
+        <h2 class="mb-4 text-xl font-bold tracking-tight">Поиск работы и резюме</h2>
+        <UFormField
+          name="job_status"
+          :error="errors.job_status"
+          class="mb-5"
+          help="Статус виден сотрудникам в каталоге и в вашем профиле."
+        >
+          <FloatSelect
+            v-model="values.job_status"
+            label="Статус поиска работы"
+            :items="jobOptions"
+          />
+        </UFormField>
         <UFormField name="resume" label="Резюме" :required="!s?.resume_url" :error="errors.resume">
           <FileInput
             v-model="extras.resume"
@@ -250,5 +264,6 @@ const { data: s } = await request;
       </div>
     </div>
   </UForm>
+  <EditorSkeleton v-else-if="status === 'pending'" />
   <UEmpty v-else title="Профиль недоступен" icon="i-lucide-user-x" />
 </template>

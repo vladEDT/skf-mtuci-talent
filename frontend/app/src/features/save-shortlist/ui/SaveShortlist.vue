@@ -3,6 +3,7 @@ import type { SaveShortlistEmits, SaveShortlistProps } from '../model/SaveShortl
 
 import { FloatInput } from '@/shared/ui/float-input';
 import { FloatSelect } from '@/shared/ui/float-select';
+import { SkeletonRegion } from '@/shared/ui/skeleton';
 
 import { useSaveShortlist } from '../composables/useSaveShortlist';
 
@@ -18,6 +19,7 @@ const {
   title,
   target,
   existing,
+  loadingChoices,
   choices,
   busy,
   error,
@@ -33,7 +35,15 @@ const {
     close-label="Закрыть"
   >
     <template #body>
+      <SkeletonRegion v-if="loadingChoices" label="Загружаем подборки…" class="grid gap-4">
+        <div class="flex gap-2">
+          <USkeleton v-for="i in 2" :key="i" class="h-10 flex-1 rounded-xl" />
+        </div>
+        <USkeleton class="h-14 rounded-xl" /><USkeleton class="h-14 rounded-xl" /><USkeleton
+          class="h-11 rounded-xl bg-lilac"
+      /></SkeletonRegion>
       <UForm
+        v-else
         :key="String(existing)"
         :state="state"
         :schema="schema"

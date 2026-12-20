@@ -1,6 +1,7 @@
 export interface PortfolioItemProps {
   title: string;
   description?: string | null;
+  url?: string | null;
   achievement?: boolean;
   result?: string | null;
 }

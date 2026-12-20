@@ -61,6 +61,7 @@ final class ShortlistController
 
     public function remove(Shortlist $shortlist, Student $student): Response
     {
+        abort_unless($student->moderation_status === 'approved', 403);
         $shortlist->students()->detach($student->id);
         $shortlist->touch();
 

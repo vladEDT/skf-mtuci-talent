@@ -47,6 +47,13 @@ done
 frontend exec -T frontend cat /data/caddy/pki/authorities/local/root.crt > "$dir/ca.crt"
 export CURL_CA_BUNDLE="$dir/ca.crt"
 CHECK_PORT=${port##*:} bash deploy/check.sh localhost
+# Verify that the edge forwards the WebSocket upgrade to Reverb.
+# curl times out once the upgraded connection stays open.
+upgrade=$(curl -s --http1.1 --max-time 2 --connect-to "localhost:443:127.0.0.1:${port##*:}" \
+    -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Origin: https://localhost' \
+    -H 'Sec-WebSocket-Version: 13' -H "Sec-WebSocket-Key: $(openssl rand -base64 16)" \
+    -o /dev/null -w '%{http_code}' 'https://localhost/app/talent?protocol=7&client=js&version=8.6.0' || true)
+[[ $upgrade == 101 ]] || { echo "Reverb upgrade failed ($upgrade)" >&2; exit 1; }
 backend exec -T db pg_dump -U postgres -d talent -Fc | backend exec -T db pg_restore --list > /dev/null
 backend exec -T app tar -czf - -C storage/app . | tar -tzf - > /dev/null
 backend exec -T app php artisan db:seed --class=DirectorySeeder --force

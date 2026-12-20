@@ -19,6 +19,6 @@ final class Shortlist extends Model
 
     public function students(): BelongsToMany
     {
-        return $this->belongsToMany(Student::class)->orderBy('students.name');
+        return (new ShortlistStudents(Student::query(), $this, 'shortlist_student', 'shortlist_id', 'student_id', 'id', 'id', 'students'))->where('students.moderation_status', 'approved')->orderBy('students.name');
     }
 }

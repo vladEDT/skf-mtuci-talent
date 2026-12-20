@@ -24,7 +24,7 @@ export function useFloatAutocomplete(props: AutocompleteOptions, model: Ref<stri
       else model.value = value;
     },
   });
-  const { items, index, failed } = useSuggestions(text, focused, q => props.load(q));
+  const { items, index, failed, loading } = useSuggestions(text, focused, q => props.load(q));
   const options = computed(() =>
     items.value.filter(s => !chips.value.some(c => c.toLowerCase() === s.toLowerCase()))
   );
@@ -115,6 +115,7 @@ export function useFloatAutocomplete(props: AutocompleteOptions, model: Ref<stri
     warning,
     chips,
     text,
+    loading,
     options,
     onInput,
     key,

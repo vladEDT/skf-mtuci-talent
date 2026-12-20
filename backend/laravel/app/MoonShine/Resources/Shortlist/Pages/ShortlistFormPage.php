@@ -20,7 +20,7 @@ final class ShortlistFormPage extends FormPage
             Text::make('Компания', 'company')->required(),
             Text::make('Название', 'title')->required(),
             Select::make('Сотрудник', 'user_id')->options(User::where('role', 'staff')->pluck('email', 'id')->all())->searchable()->required(),
-            BelongsToMany::make('Студенты', 'students', 'name', StudentResource::class)->selectMode()->searchable(),
+            BelongsToMany::make('Студенты', 'students', 'name', StudentResource::class)->valuesQuery(fn ($query) => $query->where('moderation_status', 'approved')->whereNull('deleted_at'))->selectMode()->searchable(),
         ])];
     }
 
@@ -31,6 +31,6 @@ final class ShortlistFormPage extends FormPage
             'title' => 'required|string|max:120',
             'user_id' => ['required', Rule::exists('users', 'id')->where('role', 'staff')],
             'students' => 'sometimes|array',
-            'students.*' => 'integer|exists:students,id'];
+            'students.*' => ['integer', Rule::exists('students', 'id')->whereNull('deleted_at')->where('moderation_status', 'approved')]];
     }
 }

@@ -30,24 +30,35 @@ export function useSaveShortlist(
   const busy = ref(false);
   const error = ref('');
   const toast = useToast();
-  watch(open, async value => {
+  const loadingChoices = ref(false);
+  watch(open, async (value, _, onCleanup) => {
+    let current = true;
+    onCleanup(() => {
+      current = false;
+    });
+    loadingChoices.value = false;
     if (!value) return;
     clear();
     choices.value = [];
-    company.value = props.editing?.company ?? '';
-    title.value = props.editing?.title ?? '';
+    company.value = props.editing?.company ?? props.initial?.company ?? '';
+    title.value = props.editing?.title ?? props.initial?.title ?? '';
     existing.value = false;
     target.value = '';
     error.value = '';
     if (!props.editing) {
       try {
-        choices.value = await shortlists.list();
+        loadingChoices.value = true;
+        const lists = await shortlists.list();
+        if (!current) return;
+        choices.value = lists;
         if (props.preset && choices.value.some(c => c.id === props.preset)) {
           target.value = String(props.preset);
           existing.value = true;
         }
       } catch {
-        error.value = 'Список подборок не загрузился. Можно создать новую.';
+        if (current) error.value = 'Список подборок не загрузился. Можно создать новую.';
+      } finally {
+        if (current) loadingChoices.value = false;
       }
     }
   });
@@ -87,6 +98,7 @@ export function useSaveShortlist(
     title,
     target,
     existing,
+    loadingChoices,
     choices,
     busy,
     error,

@@ -8,6 +8,8 @@
 !laravel/app/**
 !laravel/config/**
 !laravel/database/**
+!laravel/resources/views/**
+!laravel/resources/mail/**
 !laravel/public/**
 laravel/public/vendor/**
 laravel/public/storage/**

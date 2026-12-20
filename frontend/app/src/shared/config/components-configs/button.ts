@@ -9,7 +9,7 @@ export const inverseButton = {
 
 export const buttonConfig = {
   slots: {
-    base: 'justify-center rounded-xl font-bold cursor-pointer motion-reduce:transition-none motion-safe:active:scale-[.98]',
+    base: 'justify-center rounded-xl font-bold cursor-pointer [&>span.iconify]:shrink-0 max-sm:min-h-10 max-sm:whitespace-normal max-sm:wrap-anywhere motion-reduce:transition-none motion-safe:active:scale-[.98]',
   },
   variants: {
     size: { lg: { base: 'min-h-11 px-5 text-sm' }, xl: { base: 'min-h-14 px-6 text-base' } },
@@ -24,7 +24,8 @@ export const buttonConfig = {
     {
       color: 'primary',
       variant: 'outline',
-      class: 'bg-white text-primary ring-stroke hover:bg-lilac hover:ring-primary/30',
+      class:
+        'bg-white text-primary ring-stroke hover:bg-lilac hover:ring-primary/30 active:bg-violet-50 disabled:bg-white aria-disabled:bg-white',
     },
     {
       color: 'primary',

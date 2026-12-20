@@ -1,12 +1,34 @@
-import type { CatalogResult, DirectoryKind, Filters, Student } from '../model/types';
+import type { Dashboard, Days } from '../model/dashboard';
+import type {
+  CatalogResult,
+  DirectoryKind,
+  Filters,
+  ReviewQueue,
+  ReviewStatus,
+  Student,
+} from '../model/types';
 
-import { api } from '@/shared/api';
+import { api, filterParams } from '@/shared/api';
 
+const profilePath = (id: number, review = false) =>
+  (review ? '/students/moderation/' : '/students/') + id;
 export const students = {
-  diploma: (id: number, uuid: string) =>
-    api<Blob>('/students/' + id + '/diplomas/' + uuid, { responseType: 'blob' }),
-  resume: (id: number, download: boolean) =>
-    api<Blob>('/students/' + id + '/resume' + (download ? '?download=1' : ''), {
+  dashboard: (days: Days) => api<{ data: Dashboard | null }>('/students/dashboard?days=' + days),
+  setJobStatus: (job_status: string) =>
+    api('/students/job-status', { method: 'PATCH', body: { job_status } }),
+  queue: (status: ReviewStatus, page: number) =>
+    api<ReviewQueue>('/students/moderation?' + new URLSearchParams({ status, page: String(page) })),
+  decide: (student: Student, status: 'approved' | 'rejected', reason?: string) =>
+    api(profilePath(student.id, true), {
+      method: 'POST',
+      body: { revision: student.revision, status, reason },
+    }),
+  diploma: (id: number, uuid: string, review = false) =>
+    api<Blob>(profilePath(id, review) + '/diplomas/' + uuid, { responseType: 'blob' }),
+  generatedResume: (contact: boolean) =>
+    api<Blob>('/students/resume.pdf?contact=' + (contact ? '1' : '0'), { responseType: 'blob' }),
+  resume: (id: number, download: boolean, review = false) =>
+    api<Blob>(profilePath(id, review) + '/resume' + (download ? '?download=1' : ''), {
       responseType: 'blob',
     }),
   export: (ids: number[]) =>
@@ -14,19 +36,17 @@ export const students = {
   suggest: async (kind: DirectoryKind, q: string) =>
     (await api<{ data: string[] }>('/students/directory?' + new URLSearchParams({ kind, q }))).data,
   list: async (filters: Filters, ids?: number[], facets = false) => {
-    const { tags, ...fields } = filters;
-    const query = new URLSearchParams();
-    for (const [key, value] of Object.entries(fields)) if (value) query.set(key, value);
-    tags.forEach(t => query.append('tags[]', t));
-    if (facets) query.set('facets', '1');
+    const fields = { ...filters, ...(facets ? { facets: '1' } : {}) };
     if (ids)
       return api<CatalogResult>('/students/search', {
         method: 'POST',
-        body: { ...Object.fromEntries(query), tags, ids },
+        body: { ...Object.fromEntries(Object.entries(fields).filter(([, v]) => v.length)), ids },
       });
+    const query = filterParams(fields);
     return api<CatalogResult>('/students?' + query);
   },
-  get: async (id: number) => (await api<{ data: Student }>('/students/' + id)).data,
+  get: async (id: number, review = false) =>
+    (await api<{ data: Student }>(profilePath(id, review))).data,
   save: async (id: number, body: FormData) => {
     if (id) body.set('_method', 'PUT');
     return (

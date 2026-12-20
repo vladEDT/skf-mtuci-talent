@@ -4,11 +4,13 @@ import type { FloatSelectProps } from './types';
 import { FloatLabel } from '@/shared/ui/float-label';
 
 defineProps<FloatSelectProps>();
+const open = ref(false);
 const model = defineModel<string>({ required: true });
 </script>
 <template>
   <div class="relative min-w-0">
     <USelectMenu
+      v-model:open="open"
       :model-value="model || undefined"
       :items="items"
       :disabled="disabled"
@@ -16,12 +18,11 @@ const model = defineModel<string>({ required: true });
       :search-input="items.length > 8 ? { placeholder: 'Поиск…' } : false"
       :aria-label="label"
       :aria-required="required"
-      class="peer"
       @update:model-value="model = $event ?? ''"
     >
       <template #empty>Ничего не найдено</template>
     </USelectMenu>
-    <FloatLabel :required="required" :raised="!!model">{{ label }}</FloatLabel>
+    <FloatLabel :required="required" :raised="open || !!model">{{ label }}</FloatLabel>
     <UButton
       v-if="clearable && model"
       type="button"

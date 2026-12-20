@@ -11,9 +11,13 @@
         X-Frame-Options SAMEORIGIN
     }
 
-    @backend path /api /api/* /admin /admin/* /vendor/moonshine/* /up /mtuci.svg /mark.svg /monochrome.svg
+    @backend path /api /api/* /admin /admin/* /vendor/moonshine/* /up /mtuci.svg /mtuci-light.svg /mark.svg /monochrome.svg
     handle @backend {
         reverse_proxy talent-api:8080
+    }
+
+    handle /app/talent {
+        reverse_proxy talent-reverb:8080
     }
 
     handle /_nuxt/* {

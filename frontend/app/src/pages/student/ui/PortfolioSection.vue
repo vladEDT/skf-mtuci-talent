@@ -44,7 +44,9 @@ const id = useId();
       :aria-expanded="expanded"
       :trailing-icon="expanded ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
       @click="toggle"
-      >{{ expanded ? 'Свернуть' : 'Показать все' }}</UButton
+      >{{
+        expanded ? 'Свернуть' : layout === 'projects' ? 'Показать ещё' : 'Показать все'
+      }}</UButton
     >
   </section>
 </template>

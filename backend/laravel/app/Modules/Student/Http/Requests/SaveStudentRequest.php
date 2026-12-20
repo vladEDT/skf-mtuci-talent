@@ -2,8 +2,10 @@
 
 namespace App\Modules\Student\Http\Requests;
 
+use App\Modules\Student\Models\Student;
 use App\Modules\Student\Support\Portfolio;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 final class SaveStudentRequest extends FormRequest
@@ -53,6 +55,7 @@ final class SaveStudentRequest extends FormRequest
             'diplomas.*' => ['required', 'file', 'mimetypes:application/pdf,image/jpeg,image/png,image/webp', 'extensions:pdf,jpg,jpeg,png,webp', 'max:5120'],
 
             'avatar' => 'sometimes|image|mimes:jpeg,png,webp|max:2048|dimensions:max_width=4096,max_height=4096',
+            'job_status' => ['nullable', Rule::in(array_keys(Student::JOB_STATUSES))],
             'name' => 'required|string|max:180',
             'study_group' => 'required|string|max:40',
             'course' => 'required|integer|between:1,6',
@@ -68,7 +71,7 @@ final class SaveStudentRequest extends FormRequest
             'experience_months' => 'nullable|integer|between:0,600', 'hackathon' => 'boolean', 'contest' => 'boolean',
             'download_allowed' => 'sometimes|boolean',
             'owner_email' => 'prohibited',
-            'user_id' => 'prohibited', 'role' => 'prohibited',
+            'moderation_status' => 'prohibited', 'moderation_reason' => 'prohibited', 'revision' => 'prohibited', 'user_id' => 'prohibited', 'role' => 'prohibited',
         ];
     }
 }

@@ -1,8 +1,9 @@
-import type { AccessToken, Account, SignInResult, Tokens } from './types';
+import type { AccessToken, Account, PasswordReset, SignInResult, Tokens } from './types';
 
 import { unauthorized } from '@/shared/api';
 
 import { sessionApi } from '../api/sessionApi';
+import { isApproved } from '../lib/profileAccess';
 
 export const useSession = defineStore('session', () => {
   const user = ref<Account | null>(null);
@@ -14,8 +15,23 @@ export const useSession = defineStore('session', () => {
     sameSite: 'lax',
     secure: location.protocol === 'https:',
   });
+  const displayName = computed(() => {
+    const current = user.value;
+    if (!current) return '';
+    const parts = current.name?.trim().split(/\s+/);
+    const surnameFirst = current.role === 'student' && (parts?.length ?? 0) >= 3;
+    const first = current.first_name || parts?.[surnameFirst ? 1 : 0];
+    const last = current.last_name || parts?.[surnameFirst ? 0 : 1];
+    return first
+      ? [first, last ? last.slice(0, 1) + '.' : ''].filter(Boolean).join(' ')
+      : (current.email.split('@')[0] ?? '');
+  });
+  async function saveProfile(body: FormData) {
+    user.value = await sessionApi.saveProfile(body);
+  }
   const staff = computed(() => user.value?.role === 'staff');
-  const home = computed(() => (staff.value ? '/' : '/profile'));
+  const unlocked = computed(() => staff.value || isApproved(user.value));
+  const home = computed(() => (staff.value ? '/' : unlocked.value ? '/dashboard' : '/profile'));
   let updating: Promise<void> | undefined;
   let version = 0;
   function getValidAccessToken() {
@@ -68,7 +84,14 @@ export const useSession = defineStore('session', () => {
   async function loginWithPassword(email: string, password: string) {
     accept(await sessionApi.loginWithPassword(email, password));
   }
+  async function setAccountPassword(body: PasswordReset) {
+    accept(await sessionApi.setAccountPassword(body));
+  }
+  async function changeEmail(email: string, password: string, code: string) {
+    accept(await sessionApi.changeEmail(email, password, code));
+  }
   function accept(result: SignInResult) {
+    version++;
     applyTokens(result.tokens);
     user.value = result.user;
   }
@@ -84,14 +107,20 @@ export const useSession = defineStore('session', () => {
   }
   return {
     user,
+    displayName,
+    saveProfile,
     staff,
     home,
+    unlocked,
     accessToken,
     getValidAccessToken,
     initialize,
     refresh,
     clearSession,
     loginWithPassword,
+    setAccountPassword,
+    changeEmail,
+    sendEmailCode: sessionApi.sendEmailCode,
     sendPasswordCode: sessionApi.sendPasswordCode,
     resetPassword: sessionApi.resetPassword,
     send: sessionApi.send,

@@ -3,6 +3,14 @@ import type { Account, PasswordReset, SignInResult, Tokens } from '../model/type
 import { api, publicApi } from '@/shared/api';
 
 export const sessionApi = {
+  saveProfile: async (body: FormData) =>
+    (await api<{ data: Account }>('/auth/account/profile', { method: 'POST', body })).data,
+  setAccountPassword: (body: PasswordReset) =>
+    api<SignInResult>('/auth/account/password', { method: 'POST', body }),
+  sendEmailCode: (email: string, password: string) =>
+    api('/auth/account/email/code', { method: 'POST', body: { email, password } }),
+  changeEmail: (email: string, password: string, code: string) =>
+    api<SignInResult>('/auth/account/email', { method: 'POST', body: { email, password, code } }),
   loginWithPassword: (email: string, password: string) =>
     publicApi<SignInResult>('/auth/password', { method: 'POST', body: { email, password } }),
   sendPasswordCode: (email: string) =>

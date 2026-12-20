@@ -2,16 +2,21 @@
 
 namespace App\Modules\Auth\Http\Controllers;
 
+use App\Modules\Auth\Actions\ChangeEmail;
 use App\Modules\Auth\Actions\IssueTokenPair;
 use App\Modules\Auth\Actions\LoginCode;
 use App\Modules\Auth\Actions\PasswordLogin;
 use App\Modules\Auth\Actions\RefreshTokenPair;
 use App\Modules\Auth\Actions\RevokeSession;
+use App\Modules\Auth\Actions\SaveStaffProfile;
 use App\Modules\Auth\Actions\SetPassword;
 use App\Modules\Auth\Enums\CodePurpose;
+use App\Modules\Auth\Http\Requests\ChangeEmailRequest;
 use App\Modules\Auth\Http\Requests\SetPasswordRequest;
+use App\Modules\Auth\Http\Requests\StaffProfileRequest;
 use App\Modules\Auth\Http\Resources\TokenPairResource;
 use App\Modules\Auth\Models\User;
+use App\Modules\Student\Models\ModerationSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -23,7 +28,15 @@ final class SessionController
     {
         $profile = $user->profile;
 
-        return ['email' => $user->email, 'role' => $user->role, 'profile_id' => $profile?->id, 'archived' => $profile?->trashed() ?? false];
+        return ['id' => $user->id, 'name' => $user->isStaff() ? trim($user->first_name.' '.$user->last_name) : $profile?->name, 'avatar' => $user->isStaff() ? $user->avatar : $profile?->avatar,
+            'first_name' => $user->first_name, 'last_name' => $user->last_name, 'position' => $user->position, 'department' => $user->department, 'has_password' => filled($user->password), 'email' => $user->email, 'role' => $user->role, 'show_vacancies' => ModerationSetting::showVacancies(), 'can_moderate' => $user->canModerate(), 'can_manage_vacancies' => $user->managesVacancies()] + $user->profileAccess();
+    }
+
+    public function staffProfile(StaffProfileRequest $request, SaveStaffProfile $save): JsonResponse
+    {
+        $save->handle($request->user(), $request->validated());
+
+        return $this->me($request);
     }
 
     public function me(Request $request): JsonResponse
@@ -70,6 +83,37 @@ final class SessionController
         $reset->handle(mb_strtolower($data['email']), $data['code'], $data['password']);
 
         return response()->noContent();
+    }
+
+    public function accountPassword(SetPasswordRequest $request, SetPassword $reset, IssueTokenPair $issue): JsonResponse
+    {
+        $actor = $request->user();
+        $data = $request->validated();
+        abort_unless(mb_strtolower($data['email']) === $actor->email, 403);
+
+        return DB::transaction(function () use ($actor, $data, $reset, $issue) {
+            $user = User::whereKey($actor->id)->where('email', $actor->email)->lockForUpdate()->firstOrFail();
+            $reset->handle($user->email, $data['code'], $data['password']);
+
+            return $this->authenticated($user->refresh(), $issue);
+        });
+    }
+
+    public function emailCode(ChangeEmailRequest $request, ChangeEmail $change): Response
+    {
+        $change->handle($request->user(), $request->validated('email'), $request->validated('password'));
+
+        return response()->noContent();
+    }
+
+    public function changeEmail(ChangeEmailRequest $request, ChangeEmail $change, IssueTokenPair $issue): JsonResponse
+    {
+        return DB::transaction(function () use ($request, $change, $issue) {
+            $user = $request->user();
+            $change->handle($user, $request->validated('email'), $request->validated('password'), $request->validated('code'));
+
+            return $this->authenticated($user->refresh(), $issue);
+        });
     }
 
     private function authenticated(User $user, IssueTokenPair $issue): JsonResponse

@@ -3,11 +3,12 @@
 namespace App\Modules\Student\Actions;
 
 use App\Modules\Auth\Models\User;
+use App\Modules\Student\Models\ModerationSetting;
 use App\Modules\Student\Models\Student;
+use App\Support\Avatar;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use Throwable;
 
 final class SaveStudent
@@ -18,17 +19,7 @@ final class SaveStudent
         unset($data['owner_email']);
         $file = $data['resume'] ?? null;
         if (isset($data['avatar'])) {
-            $source = @imagecreatefromstring($data['avatar']->get());
-            if (! $source) {
-                throw ValidationException::withMessages(['avatar' => 'Не удалось прочитать фото.']);
-            }
-            $size = min(imagesx($source), imagesy($source));
-            $thumb = imagecreatetruecolor(192, 192);
-            imagefill($thumb, 0, 0, 0xFFFFFF);
-            imagecopyresampled($thumb, $source, 0, 0, intdiv(imagesx($source) - $size, 2), intdiv(imagesy($source) - $size, 2), 192, 192, $size, $size);
-            ob_start();
-            imagejpeg($thumb, null, 85);
-            $student->avatar = 'data:image/jpeg;base64,'.base64_encode(ob_get_clean());
+            $student->avatar = Avatar::thumbnail($data['avatar']);
         }
         $uploads = $data['diplomas'] ?? [];
         unset($data['resume'],$data['avatar'],$data['diplomas']);
@@ -36,6 +27,12 @@ final class SaveStudent
         $stored = [];
         try {
             DB::transaction(function () use ($student, $file, $uploads, &$stored) {
+                if ($student->exists) {
+                    $current = Student::lockForUpdate()->findOrFail($student->id);
+                    abort_if($current->revision !== $student->revision || $current->user_id !== $student->user_id, 409, 'Профиль изменился. Обновите страницу.');
+                }
+                $student->moderation_status = ModerationSetting::enabled() ? 'pending' : 'approved';
+                $student->moderation_reason = null;
                 if ($file) {
                     $student->resume_name = mb_substr($file->getClientOriginalName(), 0, 255);
                     $student->resume = $file->store('resumes', 'local') ?: throw new \RuntimeException('Upload failed');

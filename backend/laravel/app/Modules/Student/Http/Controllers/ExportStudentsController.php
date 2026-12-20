@@ -12,7 +12,7 @@ final class ExportStudentsController
     public function __invoke(StudentIdsRequest $request, ExportStudents $export): StreamedResponse
     {
         $ids = $request->validated('ids');
-        $students = Student::findMany($ids)->keyBy('id');
+        $students = Student::approved()->findMany($ids)->keyBy('id');
         abort_if($students->count() !== count($ids), 409);
 
         return response()->streamDownload(fn () => $export->handle(collect($ids)->map(fn ($id) => $students[$id])), 'students.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'Cache-Control' => 'private, no-store']);

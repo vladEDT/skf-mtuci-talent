@@ -11,6 +11,6 @@ final class StudentIndexPage extends IndexPage
 {
     protected function fields(): iterable
     {
-        return [ID::make()->sortable(), Text::make('ФИО', 'name')->sortable(), Text::make('Группа', 'study_group'), Number::make('Курс', 'course')->sortable(), Text::make('Направление', 'program'), Number::make('Опыт, мес.', 'experience_months')->sortable(), Text::make('Статус', 'status_label')];
+        return [ID::make()->sortable(), Text::make('ФИО', 'name')->sortable(), Text::make('Группа', 'study_group'), Number::make('Курс', 'course')->sortable(), Text::make('Направление', 'program'), Number::make('Опыт, мес.', 'experience_months')->sortable(), Text::make('Модерация', 'moderation_label'), Text::make('Статус', 'status_label')];
     }
 }

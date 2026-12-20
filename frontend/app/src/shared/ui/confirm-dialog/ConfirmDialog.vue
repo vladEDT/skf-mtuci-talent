@@ -8,7 +8,7 @@ const open = defineModel<boolean>('open', { required: true });
 <template>
   <UModal v-model:open="open" :title="title" :description="description" close-label="Закрыть"
     ><template #footer
-      ><div class="flex flex-wrap items-center gap-2">
+      ><div class="flex w-full flex-wrap items-center justify-end gap-2 max-sm:[&>button]:flex-1">
         <UButton variant="outline" @click="open = false">Отмена</UButton
         ><UButton
           color="primary"

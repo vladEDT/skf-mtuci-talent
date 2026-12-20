@@ -15,7 +15,22 @@ export interface Activity {
   type: 'hackathon' | 'contest';
   result?: string | null;
 }
+export type ReviewStatus = 'pending' | 'rejected';
+export type ModerationStatus = ReviewStatus | 'approved';
+export interface ReviewQueue {
+  data: Pick<
+    Student,
+    'id' | 'name' | 'program' | 'study_group' | 'course' | 'avatar' | 'moderation_status'
+  >[];
+  total: number;
+  per_page: number;
+}
+export type JobStatus = 'active' | 'internship' | 'open' | 'closed';
 export interface Student {
+  job_status: JobStatus | null;
+  moderation_status: ModerationStatus;
+  moderation_reason: string | null;
+  revision: number;
   projects: Project[] | null;
   jobs: Job[] | null;
   events: Activity[] | null;
@@ -46,13 +61,14 @@ export interface Facets {
   tags: string[];
 }
 export interface Filters {
+  job_status: string[];
   sort: string;
-  activity: string;
+  activity: string[];
   q: string;
   tags: string[];
-  course: string;
-  study_group: string;
-  program: string;
+  course: string[];
+  study_group: string[];
+  program: string[];
 }
 
 export interface CatalogResult {

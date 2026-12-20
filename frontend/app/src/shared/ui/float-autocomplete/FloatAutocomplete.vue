@@ -18,6 +18,7 @@ const {
   warning,
   chips,
   text,
+  loading,
   options,
   onInput,
   key,
@@ -80,7 +81,15 @@ watch(model, () => emitFormInput());
       }}</FloatLabel>
     </div>
     <div
-      v-if="focused && options.length"
+      v-if="focused && loading"
+      role="status"
+      class="absolute inset-x-0 top-full z-30 mt-1 grid gap-5 rounded-xl bg-white p-4 shadow-xl ring-1 ring-stroke motion-reduce:[&_.animate-pulse]:animate-none"
+    >
+      <span class="sr-only">Ищем подсказки…</span>
+      <USkeleton v-for="i in 3" :key="i" class="h-3 w-2/3 first-of-type:w-1/2 last:w-1/3" />
+    </div>
+    <div
+      v-else-if="focused && options.length"
       :id="id + '-menu'"
       role="listbox"
       class="absolute inset-x-0 top-full z-30 mt-1 max-h-60 overflow-y-auto rounded-xl bg-white p-1.5 shadow-xl ring-1 ring-stroke"

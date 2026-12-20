@@ -16,7 +16,7 @@ const meta = {
     template: `
  <div class="mx-auto max-w-4xl divide-y divide-stroke rounded-2xl bg-white p-4">
  <PortfolioSection v-bind="args">
- <PortfolioItem title="Запись на консультации" description="Разработка API и проектирование базы данных." />
+ <PortfolioItem title="Запись на консультации" url="https://example.com/#consultations" description="Разработка API и проектирование базы данных." />
  <PortfolioItem title="Личный кабинет студента" description="Веб-приложение на Nuxt."/>
  </PortfolioSection>
  <PortfolioSection title="Опыт работы" icon="i-lucide-briefcase-business" :count="2">

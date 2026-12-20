@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SkillList } from '@/entities/student';
+import { jobLabels, skillCoverage, SkillList } from '@/entities/student';
 import { ExportStudents } from '@/features/export-students';
 import { SaveShortlist } from '@/features/save-shortlist';
 import { SearchPanel } from '@/features/search';
@@ -8,6 +8,7 @@ import { inverseButton } from '@/shared/config/components-configs';
 import { useCatalogSearch } from '../composables/useCatalogSearch';
 import { useCatalogSelection } from '../composables/useCatalogSelection';
 import { initials } from '../lib/initials';
+import CatalogSkeleton from './CatalogSkeleton.vue';
 
 const { store, onlySelected, saving, pick, reset, saved, selectAll, preset } =
   useCatalogSelection();
@@ -23,10 +24,15 @@ const { facets, visible, visibleIds, loading, failed, search } = useCatalogSearc
     :to="'/shortlists?list=' + preset"
     >Вернуться к подборке</UButton
   >
-  <SearchPanel :facets="facets" @submit="search" />
+  <SearchPanel :loading="loading" :facets="facets" @submit="search" />
   <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <h2 class="flex items-center gap-2 text-xl font-bold tracking-tight">
-      Студенты <UBadge variant="soft" class="rounded-full">{{ visible.length }}</UBadge>
+      Студенты <USkeleton v-if="loading" aria-hidden="true" class="h-5 w-8 rounded-full" /><UBadge
+        v-else
+        variant="soft"
+        class="rounded-full"
+        >{{ visible.length }}</UBadge
+      >
     </h2>
     <div
       class="flex items-center gap-2 max-sm:w-full max-sm:gap-1.5 [&>button]:min-h-10 max-sm:[&>button]:grow max-sm:[&>button]:gap-1 max-sm:[&>button]:px-1 max-sm:[&>button]:text-[11px]"
@@ -53,14 +59,7 @@ const { facets, visible, visibleIds, loading, failed, search } = useCatalogSearc
   <UEmpty v-if="failed" title="Не удалось загрузить каталог" icon="i-lucide-cloud-off"
     ><UButton @click="search">Повторить</UButton></UEmpty
   >
-  <div
-    v-else-if="loading"
-    role="status"
-    class="grid gap-4 min-[721px]:grid-cols-2 min-[1121px]:grid-cols-3"
-  >
-    <span class="sr-only">Ищем студентов…</span
-    ><USkeleton v-for="i in 3" :key="i" class="h-56 rounded-2xl bg-lilac" />
-  </div>
+  <CatalogSkeleton v-else-if="loading" />
   <UEmpty
     v-else-if="!visible.length"
     icon="i-lucide-search-x"
@@ -99,6 +98,13 @@ const { facets, visible, visibleIds, loading, failed, search } = useCatalogSearc
           <p class="mt-1 text-xs/5 text-subtle">
             {{ s.program }} · {{ s.course }} курс · {{ s.study_group }}
           </p>
+          <UBadge
+            v-if="s.job_status"
+            class="mt-2 max-w-full whitespace-normal"
+            variant="soft"
+            :color="s.job_status === 'closed' ? 'neutral' : 'primary'"
+            >{{ jobLabels[s.job_status] }}</UBadge
+          >
         </div>
         <UButton
           variant="ghost"
@@ -109,6 +115,10 @@ const { facets, visible, visibleIds, loading, failed, search } = useCatalogSearc
           @click="pick(s.id)"
         />
       </div>
+      <p v-if="store.filters.tags.length" class="mt-3 text-xs font-bold text-primary">
+        Совпадение навыков ·
+        {{ skillCoverage(store.filters.tags, [...s.skills, ...s.tools]).percent }}%
+      </p>
       <SkillList
         class="mt-4 mb-3"
         :items="[...s.skills, ...s.tools]"

@@ -5,6 +5,7 @@ export const fields = [
   ['study_group', 'Группа', 40],
   ['course', 'Курс', 1],
   ['program', 'Направление подготовки', 200],
+  ['job_status', 'Статус поиска работы', 30],
   ['skills', 'Навыки', 1000],
   ['tools', 'Технологии и инструменты', 1000],
   ['interests', 'Интересы', 1000],
@@ -40,5 +41,5 @@ export const hints: Partial<Record<FieldKey, string>> = {
 
 export const groups = [
   { title: 'Студент и обучение', icon: 'i-lucide-graduation-cap', fields: fields.slice(0, 4) },
-  { title: 'Компетенции и интересы', icon: 'i-lucide-layers', fields: fields.slice(4, 7) },
+  { title: 'Компетенции и интересы', icon: 'i-lucide-layers', fields: fields.slice(5, 8) },
 ];

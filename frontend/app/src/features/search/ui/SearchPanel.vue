@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { SearchPanelEmits, SearchPanelProps } from '../model/SearchPanel';
 
+import { jobOptions } from '@/entities/student';
 import { inverseButton } from '@/shared/config/components-configs';
-import { FloatSelect } from '@/shared/ui/float-select';
+import { FloatMultiSelect, FloatSelect } from '@/shared/ui/float-select';
 import { PageHero } from '@/shared/ui/page-hero';
 import { SearchInput } from '@/shared/ui/search-input';
 
@@ -32,6 +33,15 @@ const { f, tags, fields, toggle, expanded, shown, hasFilters, reset } = useSearc
     </UForm>
     <div class="mt-4 flex flex-wrap items-center gap-1.5 text-xs sm:gap-2">
       <strong class="mr-1">Навыки</strong>
+      <template v-if="loading && !tags.length">
+        <USkeleton
+          v-for="i in 6"
+          :key="i"
+          aria-hidden="true"
+          class="h-8 rounded-lg bg-white/20 motion-reduce:animate-none max-sm:h-10"
+          :class="i % 3 === 0 ? 'w-24' : i % 2 ? 'w-14' : 'w-16'"
+        />
+      </template>
       <UButton
         v-for="t in shown"
         :key="t"
@@ -56,9 +66,9 @@ const { f, tags, fields, toggle, expanded, shown, hasFilters, reset } = useSearc
     </div>
   </PageHero>
   <div
-    class="mt-4 mb-6 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_2fr] min-[68.8125rem]:grid-cols-[1fr_1.12fr_2fr_1.3fr_1.4fr_auto]"
+    class="mt-4 mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 min-[78rem]:grid-cols-[0.8fr_1fr_1.5fr_1.55fr_1fr_1fr_auto]"
   >
-    <FloatSelect
+    <FloatMultiSelect
       v-for="{ key, title, items } in fields"
       :key="key"
       v-model="f[key]"
@@ -67,7 +77,14 @@ const { f, tags, fields, toggle, expanded, shown, hasFilters, reset } = useSearc
       clearable
       :items="items"
     />
-    <FloatSelect
+    <FloatMultiSelect
+      v-model="f.job_status"
+      class="max-sm:col-span-full"
+      label="Поиск работы"
+      clearable
+      :items="jobOptions"
+    />
+    <FloatMultiSelect
       v-model="f.activity"
       label="Участие"
       clearable

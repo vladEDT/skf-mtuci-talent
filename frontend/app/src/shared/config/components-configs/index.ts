@@ -1,3 +1,4 @@
+import { accordionConfig } from './accordion';
 import { avatarConfig } from './avatar';
 import { badgeConfig } from './badge';
 import { buttonConfig } from './button';
@@ -17,6 +18,7 @@ import { textareaConfig } from './textarea';
 export { inverseButton } from './button';
 export { floatingBase } from './input';
 export const uiComponents = {
+  accordion: accordionConfig,
   checkbox: checkboxConfig,
   modal: modalConfig,
   avatar: avatarConfig,

@@ -8,11 +8,13 @@ import { SearchInput } from '@/shared/ui/search-input';
 
 import { useShortlistRemoval } from '../composables/useShortlistRemoval';
 import { useShortlists } from '../composables/useShortlists';
+import ShareButton from './ShareButton.vue';
+import ShortlistsSkeleton from './ShortlistsSkeleton.vue';
 
 const { q, editing, filtered, active, choose, saved, request, activeIds } = useShortlists();
 
 const { modal, busy, pending, confirmRemove, remove } = useShortlistRemoval(request.refresh);
-const { data, status, refresh } = await request;
+const { data, status, refresh } = request;
 </script>
 <template>
   <PageHero>
@@ -26,7 +28,7 @@ const { data, status, refresh } = await request;
   <UEmpty v-if="status === 'error'" title="Не удалось загрузить подборки" icon="i-lucide-cloud-off"
     ><UButton variant="soft" @click="refresh()">Повторить</UButton></UEmpty
   >
-  <USkeleton v-else-if="status === 'pending' && !active" class="mt-6 h-48 rounded-2xl" />
+  <ShortlistsSkeleton v-else-if="status === 'pending'" />
   <UEmpty
     v-else-if="!data?.length && !q"
     icon="i-lucide-folder-plus"
@@ -91,6 +93,7 @@ const { data, status, refresh } = await request;
         <UButton :to="'/?list=' + active.id" icon="i-lucide-user-plus" class="min-h-10"
           >Добавить студентов</UButton
         >
+        <ShareButton :id="active.id" />
         <ExportStudents :ids="activeIds" :title="active.company + ' — ' + active.title" />
       </div>
       <p v-if="!active.students.length" class="text-subtle">

@@ -8,14 +8,14 @@ import { students } from '@/entities/student';
 import { useServerErrors } from '@/shared/composables/useServerErrors';
 
 import { entry, portfolioOf, thisMonth, validateEntries } from '../lib/portfolio';
-import { editorValues, prepareForm } from '../lib/studentForm';
+import { editorValues, onlyJobStatusChanged, prepareForm } from '../lib/studentForm';
 import { validateProfile } from '../lib/validation';
 
 export function useStudentEditor() {
   const session = useSession();
   const id = Number(useRoute().params.id || 0);
   const request = useAsyncData('edit-' + id, () => (id ? students.get(id) : Promise.resolve(null)));
-  const back = id ? '/students/' + id : session.home;
+  const back = id && session.unlocked ? '/students/' + id : session.home;
   const busy = ref(false);
   const error = ref('');
   const warnings = reactive<EditorWarnings>({});
@@ -35,12 +35,14 @@ export function useStudentEditor() {
   }
   const state = reactive({ ...toRefs(portfolio), ...toRefs(values), ...toRefs(extras) });
   const { errors, apply, clear } = useServerErrors(state);
+  let initial: FormData | undefined;
   watch(
     request.data,
     student => {
       Object.assign(values, editorValues(student));
       Object.assign(portfolio, portfolioOf(student));
       extras.download_allowed = !!student?.download_allowed;
+      initial = student ? prepareForm(values, extras, portfolio) : undefined;
     },
     { immediate: true }
   );
@@ -74,10 +76,23 @@ export function useStudentEditor() {
     }
     busy.value = true;
     try {
+      if (initial && session.unlocked && onlyJobStatusChanged(initial, body)) {
+        await students.setJobStatus(values.job_status);
+        clearNuxtData(['student-' + id, 'edit-' + id, 'my-dashboard']);
+        await navigateTo(back);
+        return;
+      }
       const saved = await students.save(id, body);
-      if (session.user) session.user.profile_id = saved.id;
-      clearNuxtData(['student-' + id, 'edit-' + id]);
-      await navigateTo('/students/' + saved.id);
+      if (session.user)
+        Object.assign(session.user, {
+          profile_id: saved.id,
+          profile_status: saved.moderation_status,
+          profile_reason: saved.moderation_reason,
+          avatar: saved.avatar,
+          name: saved.name,
+        });
+      clearNuxtData(['student-' + id, 'edit-' + id, 'my-dashboard']);
+      await navigateTo(session.unlocked ? '/students/' + saved.id : '/profile');
     } catch (e) {
       if (Object.keys((e as ApiError).data?.errors ?? {}).some(key => key.startsWith('diplomas'))) {
         error.value = 'Проверьте дипломы. Поддерживаются PDF, JPG, PNG и WebP до 5 МБ на файл.';

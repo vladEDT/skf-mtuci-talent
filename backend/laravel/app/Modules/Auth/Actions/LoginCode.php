@@ -16,9 +16,9 @@ final class LoginCode
         abort_unless(RateLimiter::attempt($key, $max, fn () => true, $ttl), 429);
     }
 
-    public function send(string $email, CodePurpose $purpose = CodePurpose::Login): void
+    public function send(string $email, CodePurpose $purpose = CodePurpose::Login, string $scope = ''): void
     {
-        $key = $purpose->key($email);
+        $key = $purpose->key($email).$scope;
         $this->limit($key.':send', 1, 60);
         $this->limit($key.':hour', 10, 3600);
         $code = (string) random_int(100000, 999999);
@@ -26,13 +26,15 @@ final class LoginCode
             Cache::put($key, Hash::make($code), 300);
             RateLimiter::clear($key.':fails');
         });
-        $subject = $purpose->subject();
-        Mail::raw("$subject: $code. Действует 5 минут. Никому его не передавайте.", fn (Message $m) => $m->to($email)->subject($subject));
+        Mail::send(['html' => 'mail.code', 'text' => 'mail.code-text'], [
+            'code' => $code,
+            'title' => $purpose->title(),
+        ], fn (Message $message) => $message->to($email)->subject($purpose->subject()));
     }
 
-    public function consume(string $email, string $code, CodePurpose $purpose = CodePurpose::Login): void
+    public function consume(string $email, string $code, CodePurpose $purpose = CodePurpose::Login, string $scope = ''): void
     {
-        $key = $purpose->key($email);
+        $key = $purpose->key($email).$scope;
         Cache::lock($key.':lock', 10)->block(3, function () use ($key, $code) {
             $hash = Cache::get($key);
             abort_if(! $hash || RateLimiter::tooManyAttempts($key.':fails', 5), 422);

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 
 import { portfolioOf, validateEntries } from './portfolio';
-import { editorValues, prepareForm } from './studentForm';
+import { editorValues, onlyJobStatusChanged, prepareForm } from './studentForm';
 
 it('пропускает пустые строки и сохраняет ссылки и навыки', () => {
   const data = portfolioOf();
@@ -12,10 +12,11 @@ it('пропускает пустые строки и сохраняет ссы�
   project.values.url = 'https://example.org';
   expect(validateEntries(data)).toEqual([]);
   const form = prepareForm(
-    { ...editorValues(), skills: 'Go, SQL, Go' },
+    { ...editorValues(), job_status: 'internship', skills: 'Go, SQL, Go' },
     { avatar: null, resume: null, download_allowed: true },
     data
   );
+  expect(form.get('job_status')).toBe('internship');
   expect(form.getAll('skills[]')).toEqual(['Go', 'SQL']);
   expect(form.get('jobs')).toBe('[]');
   expect(form.get('download_allowed')).toBe('1');
@@ -58,4 +59,19 @@ it('связывает диплом с мероприятием после пр�
   expect(validateEntries(data)).toEqual([]);
   data.events[1]!.diploma = new File(['x'], 'bad.svg');
   expect(validateEntries(data)[0]?.name).toBe('events.1.diploma');
+});
+
+it('uses the quick update only for a standalone job status change', () => {
+  const before = new FormData();
+  const after = new FormData();
+  for (const form of [before, after]) {
+    form.append('skills[]', 'SQL');
+    form.append('skills[]', 'Git');
+  }
+  after.set('job_status', 'active');
+  expect(onlyJobStatusChanged(before, after)).toBe(true);
+  after.append('skills[]', 'Python');
+  expect(onlyJobStatusChanged(before, after)).toBe(false);
+  after.delete('skills[]');
+  expect(onlyJobStatusChanged(before, after)).toBe(false);
 });

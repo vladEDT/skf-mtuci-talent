@@ -53,6 +53,20 @@ services:
       - ./laravel:/var/www/html
     ports: ["127.0.0.1:8080:8000"]
     command: php -d upload_max_filesize=6M -d post_max_size=32M -S 0.0.0.0:8000 -t public router.php
+  reverb:
+    image: ${API_IMAGE:-mtuci-api:local}
+    build:
+      context: .
+      target: base
+    user: "1000:1000"
+    environment:
+      APP_KEY: ${APP_KEY}
+      LOG_CHANNEL: stderr
+      CACHE_STORE: array
+    volumes:
+      - ./laravel:/var/www/html
+    ports: ["127.0.0.1:8081:8080"]
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
   mailpit:
     image: axllent/mailpit:v1.29
     ports: ["127.0.0.1:8026:8025"]

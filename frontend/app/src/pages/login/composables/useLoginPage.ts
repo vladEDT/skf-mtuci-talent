@@ -1,14 +1,13 @@
+import type { LoginMode } from '@/entities/session';
 import type { ApiError } from '@/shared/api';
-import type { LoginMode } from '../model/types';
 
 import { useIntervalFn } from '@vueuse/core';
 
-import { useSession } from '@/entities/session';
-
-import { loginSchema } from '../model/schema';
+import { loginDestination, loginSchema, useSession } from '@/entities/session';
 
 export function useLoginPage() {
   const session = useSession();
+  const route = useRoute();
   const mode = ref<LoginMode>('code');
   const email = ref('');
   const password = ref('');
@@ -95,7 +94,9 @@ export function useLoginPage() {
         success.value = true;
         return;
       } else await session.verify(address, code.value);
-      await navigateTo(session.home, { replace: true });
+      await navigateTo(loginDestination(session.staff, session.home, route.query.review), {
+        replace: true,
+      });
     } catch (e) {
       const status = (e as ApiError).status;
       if (status === 429) error.value = 'Слишком много попыток. Попробуйте позже.';

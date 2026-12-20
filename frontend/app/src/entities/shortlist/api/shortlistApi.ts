@@ -1,9 +1,16 @@
-import type { Details, Shortlist } from '../model/types';
+import type { Details, Recipient, SharedList, Shortlist } from '../model/types';
 
 import { api } from '@/shared/api';
 
 const base = '/shortlists';
 export const shortlists = {
+  recipients: async (q: string) =>
+    (await api<{ data: Recipient[] }>(base + '/recipients?' + new URLSearchParams({ q }))).data,
+  share: (id: number, recipient_id: number) =>
+    api(base + '/' + id + '/share', { method: 'POST', body: { recipient_id } }),
+  shared: (id: number) => api<SharedList>(base + '/shared/' + id),
+  copy: async (id: number) =>
+    (await api<{ data: Shortlist }>(base + '/shared/' + id + '/copy', { method: 'POST' })).data,
   list: async (q = '') =>
     (await api<{ data: Shortlist[] }>(base + '?' + new URLSearchParams({ q }))).data,
   create: (details: Details, ids: number[]) =>
