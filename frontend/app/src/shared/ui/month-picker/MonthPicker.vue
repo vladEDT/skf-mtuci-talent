@@ -6,12 +6,28 @@ import { FloatLabel } from '@/shared/ui/float-label';
 
 const props = defineProps<MonthPickerProps>();
 const model = defineModel<string>({ default: '' });
-const { open, year, years, date, choices, select, first, last } = useMonthPicker(props, model);
+const {
+  ariaAttrs,
+  color,
+  disabled,
+  highlight,
+  id,
+  open,
+  year,
+  years,
+  date,
+  choices,
+  select,
+  first,
+  last,
+} = useMonthPicker(props, model);
 </script>
 <template>
   <div class="relative min-w-0">
     <UInputDate
       :model-value="date"
+      :color="color"
+      :highlight="highlight"
       readonly
       inert
       aria-hidden="true"
@@ -29,6 +45,10 @@ const { open, year, years, date, choices, select, first, last } = useMonthPicker
       :ui="{ content: 'rounded-2xl bg-white shadow-xl ring-stroke' }"
     >
       <UButton
+        :id="id"
+        v-bind="ariaAttrs"
+        :disabled="disabled"
+        type="button"
         variant="ghost"
         class="absolute inset-0 w-full bg-transparent hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-primary aria-expanded:ring-2 aria-expanded:ring-primary"
         :aria-label="label + (model ? ' · ' + model : '')"

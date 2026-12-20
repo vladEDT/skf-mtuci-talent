@@ -4,6 +4,9 @@ import { parseDate } from '@internationalized/date';
 
 const months = ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'];
 export function useMonthPicker(props: MonthPickerProps, model: Ref<string>) {
+  const { ariaAttrs, color, disabled, highlight, id, emitFormChange } = useFormField({
+    id: useId(),
+  });
   const open = ref(false);
   const first = computed(() => Number(props.min?.slice(0, 4) || 1900));
   const last = computed(() => Number(props.max.slice(0, 4)));
@@ -22,9 +25,30 @@ export function useMonthPicker(props: MonthPickerProps, model: Ref<string>) {
     if (visible)
       year.value = Math.max(first.value, Math.min(last.value, date.value?.year ?? last.value));
   });
+  watch(
+    () => props.min,
+    () => {
+      if (model.value) emitFormChange();
+    }
+  );
   function select(value: string) {
     model.value = value;
     open.value = false;
+    emitFormChange();
   }
-  return { open, year, years, date, choices, select, first, last };
+  return {
+    ariaAttrs,
+    color,
+    disabled,
+    highlight,
+    id,
+    open,
+    year,
+    years,
+    date,
+    choices,
+    select,
+    first,
+    last,
+  };
 }
