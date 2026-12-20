@@ -7,12 +7,13 @@ import { useMultiSelect } from './useMultiSelect';
 
 const props = defineProps<FloatSelectProps>();
 const model = defineModel<string[]>({ required: true });
-const { open, selected } = useMultiSelect(props, model);
+const { open, content, selected } = useMultiSelect(props, model);
 </script>
 <template>
   <div class="relative min-w-0">
     <USelectMenu
       v-model:open="open"
+      :content="content"
       v-model="model"
       multiple
       :items="items"

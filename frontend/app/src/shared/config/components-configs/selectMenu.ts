@@ -9,7 +9,7 @@ export const selectMenuConfig = {
     item: 'rounded-lg px-3 py-2 text-sm text-ink data-highlighted:before:bg-lilac data-[state=checked]:text-primary',
     itemLabel: 'whitespace-normal wrap-break-word',
     value: 'truncate',
-    viewport: 'p-1.5',
+    viewport: 'overscroll-contain p-1.5',
   },
   variants: {
     size: { md: { base: 'h-14 ps-4 pe-14 pt-5 pb-1 text-sm' } },

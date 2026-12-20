@@ -103,6 +103,7 @@ export function useStudentEditor() {
   }
   return {
     id,
+    hasHeader: computed(() => session.unlocked),
     portfolio,
     add,
     remove,

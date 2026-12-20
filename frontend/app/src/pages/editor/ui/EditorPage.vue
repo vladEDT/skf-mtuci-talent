@@ -14,6 +14,7 @@ import EditorSkeleton from './EditorSkeleton.vue';
 
 const {
   id,
+  hasHeader,
   portfolio,
   add,
   remove,
@@ -53,7 +54,8 @@ const { data: s, status } = request;
       </p>
     </div>
     <aside
-      class="grid min-w-0 gap-5 sm:grid-cols-2 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-2 lg:grid-cols-1"
+      class="grid min-w-0 gap-5 sm:grid-cols-2 lg:sticky lg:top-(--panel-top) lg:col-start-2 lg:row-start-2 lg:-m-1 lg:max-h-[calc(100dvh-var(--panel-top)-1rem)] lg:grid-cols-1 lg:overflow-y-auto lg:p-1"
+      :class="hasHeader ? '[--panel-top:5.75rem]' : '[--panel-top:1rem]'"
     >
       <UCard>
         <h2 class="mb-4 text-xl font-bold tracking-tight">Фотография</h2>
@@ -103,6 +105,7 @@ const { data: s, status } = request;
       <UCard
         v-for="group in groups"
         :key="group.title"
+        class="overflow-visible"
         :ui="{ body: 'grid grid-cols-1 gap-4 sm:grid-cols-2' }"
       >
         <h2 class="col-span-full flex items-center gap-3 text-xl font-bold tracking-tight">

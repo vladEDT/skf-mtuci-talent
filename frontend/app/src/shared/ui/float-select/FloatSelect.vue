@@ -3,14 +3,17 @@ import type { FloatSelectProps } from './types';
 
 import { FloatLabel } from '@/shared/ui/float-label';
 
+import { useSelectMenu } from './useSelectMenu';
+
 defineProps<FloatSelectProps>();
-const open = ref(false);
+const { open, content } = useSelectMenu();
 const model = defineModel<string>({ required: true });
 </script>
 <template>
   <div class="relative min-w-0">
     <USelectMenu
       v-model:open="open"
+      :content="content"
       :model-value="model || undefined"
       :items="items"
       :disabled="disabled"
