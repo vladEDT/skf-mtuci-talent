@@ -114,7 +114,8 @@ it('protects diplomas and keeps them attached to the right event', function () {
     $save([$event + ['diploma' => fake()->uuid()]])->assertJsonValidationErrors('events');
     $saved = $save([['type' => 'hackathon', 'title' => 'ИТ'], $event], [1 => $pdf()])->assertOk()->json('data.events.1');
     $uri = $url.'/diplomas/'.$saved['diploma'];
-    $save([$saved])->assertOk();
+    expect($saved['diploma_name'])->toBe('award.pdf');
+    $save([['diploma_name' => 'spoofed.pdf'] + $saved])->assertOk()->assertJsonPath('data.events.0.diploma_name', 'award.pdf');
     $this->get($uri)->assertOk()->assertHeader('content-type', 'application/pdf');
     Sanctum::actingAs(User::firstOrCreate(['email' => 'second@mtuci.test']), ['api']);
     $this->get($uri)->assertForbidden();
@@ -122,7 +123,7 @@ it('protects diplomas and keeps them attached to the right event', function () {
     $this->get($uri)->assertForbidden();
     $this->get(str_replace('/students/', '/students/moderation/', $uri))->assertOk();
     Sanctum::actingAs($this->student, ['api']);
-    $replacement = $save([$saved], [UploadedFile::fake()->image('scan.png')])->assertOk()->json('data.events.0.diploma');
+    $replacement = $save([$saved], [UploadedFile::fake()->image('scan.png')])->assertOk()->assertJsonPath('data.events.0.diploma_name', 'scan.png')->json('data.events.0.diploma');
     $this->get($uri)->assertNotFound();
     $this->get("$url/diplomas/$replacement")->assertOk()->assertHeader('content-type', 'image/png');
     $save([])->assertOk();

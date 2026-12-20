@@ -48,6 +48,7 @@ final class SaveStudent
                         $path = $student->diplomaPath($uuid);
                         $stored[] = $upload->storeAs(dirname($path), basename($path), 'local') ?: throw new \RuntimeException('Upload failed');
                         $events[$i]['diploma'] = $uuid;
+                        $events[$i]['diploma_name'] = mb_substr($upload->getClientOriginalName(), 0, 255);
                     }
                     $student->events = $events;
                 }

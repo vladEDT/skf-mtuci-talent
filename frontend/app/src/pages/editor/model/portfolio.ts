@@ -51,6 +51,7 @@ export interface EntryField {
 }
 export interface Entry {
   diploma?: File | null;
+  diplomaName?: string;
   id: number;
   values: Record<string, string>;
 }

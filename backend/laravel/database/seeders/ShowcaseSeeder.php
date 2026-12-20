@@ -192,6 +192,7 @@ final class ShowcaseSeeder extends Seeder
                 $this->write($s->diplomaPath($uuid), $doc->output());
                 $events = $s->events;
                 $events[0]['diploma'] = $uuid;
+                $events[0]['diploma_name'] = 'Диплом.pdf';
                 $s->events = $events;
             }
             $s->resume = 'resumes/'.Str::uuid().'.pdf';

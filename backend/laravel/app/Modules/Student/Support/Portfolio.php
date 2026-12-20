@@ -19,7 +19,8 @@ final class Portfolio
             'jobs.*.start' => 'required|date_format:Y-m|after_or_equal:1900-01|before_or_equal:'.now()->format('Y-m'),
             'jobs.*.end' => 'nullable|date_format:Y-m|after_or_equal:jobs.*.start|before_or_equal:'.now()->format('Y-m'),
             'events' => 'sometimes|array|list',
-            'events.*' => 'array:type,title,result,diploma',
+            'events.*' => 'array:type,title,result,diploma,diploma_name',
+            'events.*.diploma_name' => 'exclude',
             'events.*.diploma' => 'nullable|uuid|distinct',
             'events.*.type' => 'required|in:hackathon,contest',
             'events.*.title' => 'required|string|max:250',
@@ -45,7 +46,7 @@ final class Portfolio
     {
         $lines = [];
         foreach ($rows as $row) {
-            unset($row['diploma']);
+            unset($row['diploma'], $row['diploma_name']);
             if (isset($row['type'])) {
                 $row['type'] = $row['type'] === 'hackathon' ? 'Хакатон' : 'Конкурс';
             }

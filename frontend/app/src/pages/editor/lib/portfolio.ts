@@ -12,6 +12,10 @@ export function entry(section: Section, data: object = {}): Entry {
     values.diploma = data.diploma;
   return {
     id: ++nextId,
+    diplomaName:
+      'diploma_name' in data && typeof data.diploma_name === 'string'
+        ? data.diploma_name
+        : undefined,
     values,
   };
 }

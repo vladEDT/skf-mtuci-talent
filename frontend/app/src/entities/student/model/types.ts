@@ -11,6 +11,7 @@ export interface Job {
 }
 export interface Activity {
   diploma?: string | null;
+  diploma_name?: string | null;
   title: string;
   type: 'hackathon' | 'contest';
   result?: string | null;

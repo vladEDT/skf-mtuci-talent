@@ -94,6 +94,17 @@ final class Student extends Model
             } elseif ($s->isDirty('jobs') && $s->getRawOriginal('jobs')) {
                 $s->experience_months = null;
             }
+            if ($s->isDirty('events') && $s->events) {
+                $previous = array_column($s->getOriginal('events') ?? [], null, 'diploma');
+                $events = $s->events;
+                foreach ($events as $index => $event) {
+                    $name = $previous[$event['diploma'] ?? '']['diploma_name'] ?? null;
+                    if ($name !== null) {
+                        $events[$index]['diploma_name'] = $name;
+                    }
+                }
+                $s->events = $events;
+            }
             if ($s->events !== null) {
                 foreach (['hackathon', 'contest'] as $type) {
                     $s->$type = in_array($type, array_column($s->events, 'type'), true);

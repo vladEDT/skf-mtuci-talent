@@ -90,7 +90,7 @@ const { data: s, status } = request;
         <UFormField name="resume" label="Резюме" :required="!s?.resume_url" :error="errors.resume">
           <FileInput
             v-model="extras.resume"
-            :required="!s?.resume_url"
+            kind="resume"
             :current="s?.resume_url ? s.resume_name || 'Резюме.pdf' : undefined"
           />
         </UFormField>
@@ -219,29 +219,13 @@ const { data: s, status } = request;
             :name="'events.' + i + '.diploma'"
             class="col-span-full"
           >
-            <div
-              v-if="row.values.diploma && !row.diploma"
-              class="mb-2 flex items-center justify-between gap-2 text-sm font-semibold text-primary"
-            >
-              <span class="flex items-center gap-2"
-                ><UIcon name="i-lucide-file-check-2" class="size-5 shrink-0" />Диплом
-                прикреплён</span
-              >
-              <UButton
-                variant="ghost"
-                color="error"
-                icon="i-lucide-trash-2"
-                aria-label="Убрать диплом"
-                @click="removeDiploma(row)"
-              />
-            </div>
-            <UFileUpload
+            <FileInput
               v-model="row.diploma"
-              accept=".pdf,.jpg,.jpeg,.png,.webp"
-              icon="i-lucide-paperclip"
-              :label="row.values.diploma ? 'Заменить диплом' : 'Прикрепить диплом'"
-              description="PDF, JPG, PNG или WebP до 5 МБ"
-              :ui="{ base: 'bg-white p-3 sm:p-4', icon: 'size-6 text-primary' }"
+              kind="diploma"
+              :current="
+                row.values.diploma ? row.diplomaName || row.values.title || 'Диплом' : undefined
+              "
+              @remove="removeDiploma(row)"
             />
           </UFormField>
         </fieldset>

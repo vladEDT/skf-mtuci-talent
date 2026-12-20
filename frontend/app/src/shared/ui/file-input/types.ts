@@ -1,4 +1,4 @@
 export interface FileInputProps {
-  required: boolean;
+  kind: 'resume' | 'diploma';
   current?: string;
 }
