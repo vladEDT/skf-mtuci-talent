@@ -49,6 +49,6 @@ final class ShareController
 
     public function copy(Request $request, int $id, CopyShortlist $action): ShortlistResource
     {
-        return new ShortlistResource($action->handle($this->received($request,$id)));
+        return new ShortlistResource($action->handle($this->received($request, $id)));
     }
 }

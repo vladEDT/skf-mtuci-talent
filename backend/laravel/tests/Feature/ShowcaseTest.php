@@ -59,3 +59,39 @@ it('only reuses the blank student on explicit local installation', function () {
         ->and($demo->existing())->toBe(7)
         ->and($demo->canReuseStudent())->toBeFalse();
 });
+
+it('installs all three independent logins and both demo datasets without overwriting a populated stand', function () {
+    Storage::fake('local');
+    Mail::fake();
+    [$staff,$student,$admin] = [Str::random(16), Str::random(16), Str::random(16)];
+    $this->artisan('talent:demo --full --check')->assertSuccessful();
+    $this->artisan('talent:demo --full')
+        ->expectsConfirmation('Добавить демоданные и пользователей в текущую базу?', 'yes')
+        ->expectsQuestion('Пароль для двух демосотрудников (от 14 символов, до 72 байт)', $staff)
+        ->expectsQuestion('Другой пароль для демостудентов (от 14 символов, до 72 байт)', $student)
+        ->expectsQuestion('Отдельный пароль администратора (от 14 символов, до 72 байт)', $admin)
+        ->assertSuccessful();
+    expect(Student::withTrashed()->count())->toBe(17)
+        ->and(Student::approved()->count())->toBe(14)
+        ->and(Student::where('resume', 'resumes/demo-0.pdf')->firstOrFail()->portfolio_text)->toContain('консульта')
+        ->and(Vacancy::count())->toBe(8)
+        ->and(User::whereEmail(ShowcaseSeeder::ADMIN)->exists())->toBeFalse();
+    foreach (['career' => $staff, 'student' => $student] as $key => $password) {
+        $this->postJson('/api/v1/auth/password', ['email' => $key.'@showcase.test', 'password' => $password])->assertOk();
+    }
+    $guard = auth()->guard('moonshine');
+    expect($guard->attempt(['email' => ShowcaseSeeder::ADMIN, 'password' => $admin]))->toBeTrue();
+    $this->get('/admin')->assertSuccessful();
+    $this->artisan('talent:demo --full')->assertFailed();
+    expect(Student::withTrashed()->count())->toBe(17);
+    Mail::assertNothingSent();
+});
+
+it('rolls back the full demo and preserves private files on conflict', function () {
+    $disk = Storage::fake('local');
+    $disk->put('resumes/demo-2.pdf', 'existing');
+    expect(fn () => app(ShowcaseSeeder::class)->install(Str::random(16), Str::random(16), admin: Str::random(16)))->toThrow(RuntimeException::class);
+    expect(app(ShowcaseSeeder::class)->emptyStand())->toBeTrue()
+        ->and($disk->get('resumes/demo-2.pdf'))->toBe('existing');
+    $disk->assertMissing('resumes/demo-0.pdf');
+});

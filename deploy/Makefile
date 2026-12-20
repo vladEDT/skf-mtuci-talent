@@ -1,8 +1,9 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
-.PHONY: help env status logs backup restart rollback ready
+.PHONY: help env status logs backup restart rollback ready demo
 
 help:
+	@echo 'make demo      — заполнить пустой стенд для защиты'
 	@echo 'make env       — открыть настройки сервера'
 	@echo 'make restart   — применить .env и проверить HTTPS'
 	@echo 'make status    — показать релиз и контейнеры'
@@ -21,6 +22,9 @@ status:
 
 ready:
 	@test -f current/images.env || { echo 'Сначала нужен успешный деплой'; exit 1; }
+
+demo: ready
+	@flock -w 120 deploy.lock bash current/deploy/compose.sh backend exec app php artisan talent:demo --full
 
 logs: ready
 	@bash current/deploy/compose.sh backend logs --tail 100

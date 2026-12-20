@@ -13,6 +13,14 @@ final class DatabaseSeeder extends Seeder
         if (Student::withTrashed()->exists()) {
             return;
         }
+        $this->profiles(function (string $path, string $contents) {
+            Storage::disk('local')->put($path, $contents);
+        });
+        $this->call([DemoUsersSeeder::class, DirectorySeeder::class]);
+    }
+
+    public function profiles(callable $write): void
+    {
         foreach (json_decode(file_get_contents(__DIR__.'/demo.json'), true, flags: JSON_THROW_ON_ERROR) as $i => $row) {
             [$name,$group,$course,$program,$skills,$tools,$interests,$experience,$achievements,$allowed] = $row;
             $student = new Student(compact('name', 'course', 'program', 'interests', 'experience', 'achievements') + ['study_group' => $group, 'skills' => explode(',', $skills), 'tools' => explode(',', $tools), 'download_allowed' => $allowed]);
@@ -26,11 +34,10 @@ final class DatabaseSeeder extends Seeder
             }
             $student->avatar = DemoMedia::avatar($i);
             $student->resume = "resumes/demo-$i.pdf";
-            Storage::disk('local')->put($student->resume, file_get_contents(__DIR__."/pdf/$i.pdf"));
+            $write($student->resume, file_get_contents(__DIR__."/pdf/$i.pdf"));
             $student->job_status = ['internship', 'active', 'open', 'closed'][$i % 4];
             $student->moderation_status = 'approved';
             $student->save();
         }
-        $this->call([DemoUsersSeeder::class, DirectorySeeder::class]);
     }
 }

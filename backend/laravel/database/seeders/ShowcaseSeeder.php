@@ -18,12 +18,21 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use MoonShine\Laravel\Models\MoonshineUser;
+use MoonShine\Laravel\Models\MoonshineUserRole;
 use RuntimeException;
 use Throwable;
 
 final class ShowcaseSeeder extends Seeder
 {
     public const ACCOUNTS = ['career' => 'Сотрудник центра карьеры', 'mentor' => 'Сотрудник без дополнительных прав', 'student' => 'Подтверждённая анкета', 'pending' => 'На модерации', 'revision' => 'Нужны исправления', 'new' => 'Без анкеты', 'archive' => 'Архив'];
+
+    public const ADMIN = 'admin@showcase.test';
+
+    public function emptyStand(): bool
+    {
+        return ! User::exists() && ! Student::withTrashed()->exists() && ! MoonshineUser::exists() && ! Vacancy::exists();
+    }
 
     private array $files = [];
 
@@ -53,20 +62,26 @@ final class ShowcaseSeeder extends Seeder
         throw new RuntimeException('Используйте php artisan talent:demo, чтобы задать пароли интерактивно.');
     }
 
-    public function install(#[\SensitiveParameter] string $staff, #[\SensitiveParameter] string $student, bool $reuseStudent = false): void
+    public function install(#[\SensitiveParameter] string $staff, #[\SensitiveParameter] string $student, bool $reuseStudent = false, #[\SensitiveParameter] ?string $admin = null): void
     {
         if (! $this->valid($staff) || ! $this->valid($student) || $staff === $student) {
             throw new RuntimeException('Проверьте пароли.');
         }
+        if ($admin !== null && ($reuseStudent || ! $this->valid($admin) || in_array($admin, [$staff, $student], true))) {
+            throw new RuntimeException('Для администратора нужен отдельный пароль.');
+        }
         $this->files = [];
         try {
-            DB::transaction(function () use ($staff, $student, $reuseStudent) {
+            DB::transaction(function () use ($staff, $student, $reuseStudent, $admin) {
                 $existing = $reuseStudent ? User::whereEmail('student@showcase.test')->lockForUpdate()->first() : null;
                 if ($reuseStudent ? (! $existing || ! $this->canReuseStudent()) : $this->existing()) {
                     throw new RuntimeException('Демоадреса уже заняты. Изменения отменены.');
                 }
-                Model::withoutEvents(function () use ($staff, $student, $existing) {
-                    (new DirectorySeeder)->run(backfill: false);
+                if ($admin !== null) {
+                    $this->prepareStand($admin);
+                }
+                Model::withoutEvents(function () use ($staff, $student, $existing, $admin) {
+                    (new DirectorySeeder)->run(backfill: $admin !== null);
                     $users = [];
                     foreach (self::ACCOUNTS as $key => $label) {
                         $manager = in_array($key, ['career', 'mentor'], true);
@@ -95,6 +110,26 @@ final class ShowcaseSeeder extends Seeder
             }
             throw $e;
         }
+    }
+
+    private function prepareStand(#[\SensitiveParameter] string $password): void
+    {
+        if (! $this->emptyStand()) {
+            throw new RuntimeException('Для полного показа нужна пустая база.');
+        }
+        MoonshineUser::create([
+            'email' => self::ADMIN,
+            'name' => 'Администратор стенда',
+            'password' => Hash::make($password),
+            'moonshine_user_role_id' => MoonshineUserRole::DEFAULT_ROLE_ID,
+        ]);
+        (new DatabaseSeeder)->profiles(function (string $path, string $contents): void {
+            $disk = Storage::disk('local');
+            if ($disk->exists($path) && $disk->get($path) === $contents) {
+                return;
+            }
+            $this->write($path, $contents);
+        });
     }
 
     private function write(string $key, string $bytes): void
