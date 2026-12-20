@@ -35,7 +35,7 @@ jobs:
           FRONTEND_IMAGE: ${{ steps.images.outputs.frontend }}
         run: bash deploy/ci.sh
       - name: Publish verified images
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        if: github.repository == 'vladEDT/skf-mtuci-talent' && github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         env:
           GH_TOKEN: ${{ github.token }}
           BACKEND_IMAGE: ${{ steps.images.outputs.backend }}
@@ -47,7 +47,7 @@ jobs:
 
   deploy:
     needs: verify
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    if: github.repository == 'vladEDT/skf-mtuci-talent' && github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     environment: production
     runs-on: ubuntu-24.04
     timeout-minutes: 15
